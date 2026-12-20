@@ -358,7 +358,7 @@ var book=await tx.get(bookRef);
 if(book.exists)throw new Error("CODE");
 tx.set(bookRef,booking);
 tx.set(slotRef,{date:date,time:time,status:"Pending",
-code:code,name:name,phone:phone,
+code:code,
 createdAt:new Date().toISOString()});
 });
 msg.innerHTML="✅ <b>Booking received!</b><br>"+
