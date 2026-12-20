@@ -2,7 +2,14 @@
 <html lang="en"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Studio | Photography</title>
+<title>ATM Photography | Accra, Ghana</title>
+<meta name="description" content="Weddings, birthdays, graduation and studio portraits in Accra, Ghana. Book online.">
+<meta property="og:title" content="ATM Photography | Accra, Ghana">
+<meta property="og:description" content="Your moment, beautifully kept. Book your shoot online.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://atm5826.github.io/atm-photography/">
+<meta property="og:image" content="https://images.unsplash.com/photo-1519741497674-611481863552?w=1200">
+<meta name="twitter:card" content="summary_large_image">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
@@ -15,7 +22,7 @@ body{background:var(--bg);color:#fff;padding-bottom:64px}
 .hero img.on{opacity:.75}
 .shade{position:absolute;inset:0;background:linear-gradient(transparent 35%,var(--bg))}
 .top{position:absolute;top:0;left:0;right:0;padding:22px;display:flex;justify-content:space-between;align-items:center;z-index:2}
-.logo{font-size:26px;letter-spacing:3px;text-transform:uppercase}
+.logo{font-size:24px;letter-spacing:3px;text-transform:uppercase}
 .call{color:#fff;text-decoration:none;border:1px solid var(--accent);padding:9px 14px;border-radius:30px;font-family:Arial;font-size:13px}
 .words{position:absolute;left:24px;right:24px;bottom:90px;z-index:2}
 .words p{color:var(--accent);letter-spacing:4px;font-family:Arial;font-size:12px;text-transform:uppercase}
@@ -29,18 +36,25 @@ section{padding:56px 20px}
 h2{font-size:38px;font-weight:normal;text-align:center;margin:12px 0 28px}
 .cats{display:flex;gap:10px;overflow-x:auto;padding-bottom:14px}
 .cats button{flex:0 0 auto;background:#161616;color:#fff;border:1px solid #333;padding:11px 18px;border-radius:30px;font-family:Arial}
-.cats button.on{background:var(--accent);color:#000;font-weight:bold;border-color:var(--accent)}
+.cats button.on{background:var(--accent);color:#000;font-weight:bold}
 .grid{columns:2;column-gap:10px}
 .grid figure{break-inside:avoid;margin-bottom:10px;position:relative}
 .grid img{width:100%;display:block;border-radius:6px}
 .grid figcaption{position:absolute;left:10px;bottom:10px;font-family:Arial;font-size:12px;background:rgba(0,0,0,.65);padding:5px 9px;border-radius:20px}
 .hide{display:none}
-.pack{background:#121212;border:1px solid #2b2b2b;border-radius:18px;padding:26px;margin-bottom:16px}
+.pack,.card{background:#121212;border:1px solid #2b2b2b;border-radius:18px;padding:26px;margin-bottom:16px}
 .pack.hot{border-color:var(--accent)}
 .pack h3{font-size:26px;font-weight:normal}
 .price{color:var(--accent);font-size:34px;margin:10px 0}
 .pack ul{font-family:Arial;color:#ccc;line-height:2;padding-left:18px}
 .pack a{display:block;text-align:center;margin-top:18px;background:var(--accent);color:#000;text-decoration:none;padding:15px;border-radius:40px;font-family:Arial;font-weight:bold}
+.card p{font-family:Arial;color:#ccc;line-height:1.8}
+.stars{color:var(--accent);font-size:20px;letter-spacing:3px;margin-bottom:10px}
+.card b{font-family:Arial;display:block;margin-top:14px}
+details{background:#121212;border:1px solid #2b2b2b;border-radius:14px;padding:18px;margin-bottom:12px}
+summary{font-family:Arial;font-weight:bold}
+details p{font-family:Arial;color:#ccc;line-height:1.7;margin-top:12px}
+.about{font-family:Arial;color:#ddd;line-height:1.9;text-align:center}
 label{display:block;font-family:Arial;font-weight:bold;margin:18px 0 7px}
 input,select{width:100%;padding:15px;border-radius:12px;border:1px solid #333;background:#161616;color:#fff;font-family:Arial;font-size:16px}
 .addon{display:flex;justify-content:space-between;align-items:center;background:#161616;padding:15px;border-radius:12px;margin:9px 0;font-family:Arial}
@@ -58,31 +72,31 @@ footer{padding:44px 20px;text-align:center;border-top:1px solid #222}
 footer p{font-family:Arial;color:#aaa;margin:14px 0 22px;line-height:1.7}
 footer a{color:var(--accent);font-family:Arial;text-decoration:none;margin:0 10px}
 .bar{position:fixed;left:0;right:0;bottom:0;height:64px;background:#111;display:flex;z-index:5;border-top:1px solid #333}
-.bar a{flex:1;display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;font-family:Arial;font-size:14px}
+.bar a,.bar button{flex:1;display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;font-family:Arial;font-size:14px;background:none;border:0}
 .bar a.mid{background:var(--accent);color:#000;font-weight:bold}
+#lightbox{position:fixed;inset:0;background:rgba(0,0,0,.96);z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+#lightbox img{max-width:100%;max-height:72vh;border-radius:10px}
+#lightCat{color:var(--accent);letter-spacing:3px;font-family:Arial;margin:18px 0 4px;text-transform:uppercase;font-size:13px}
+#menu{position:fixed;inset:0;background:rgba(0,0,0,.97);z-index:20;display:none;padding:26px}
+#menu a{display:block;color:#fff;text-decoration:none;font-size:34px;margin:24px 0}
+.close{position:absolute;top:18px;right:22px;background:none;border:0;color:#fff;font-size:34px;z-index:2}
 </style></head><body>
-<header class="hero">
-<div id="heroImgs"></div>
-<div class="shade"></div>
-<div class="top"><div class="logo" id="bizNameTop">ATM Studio</div><a class="call" id="callBtn" href="#">0550821570</a></div>
-<div class="words"><p id="cityText">Accra, Ghana</p><h1 id="taglineText">Your moment, beautifully kept.</h1>
+<header class="hero"><div id="heroImgs"></div><div class="shade"></div>
+<div class="top"><div class="logo" id="bizNameTop"></div><a class="call" id="callBtn" href="#"></a></div>
+<div class="words"><p id="cityText"></p><h1 id="taglineText"></h1>
 <span>Weddings, birthdays, graduation and studio portraits.</span><br>
 <a class="btn" href="#book">Book a session</a>
-<div class="social">
-<a id="igBtn" href="#" target="_blank">Instagram</a>
-<a id="fbBtn" href="#" target="_blank">Facebook</a>
-</div></div>
-</header>
-<section id="gallery">
-<p class="kick">PORTFOLIO</p><h2>Recent work</h2>
-<div class="cats" id="cats"></div><div class="grid" id="grid"></div>
-</section>
-<section id="packages">
-<p class="kick">PRICING</p><h2>Choose your package</h2>
-<div id="packList"></div>
-</section>
-<section id="book">
-<p class="kick">BOOKING</p><h2>Book a session</h2>
+<div class="social"><a id="igBtn" href="#" target="_blank">Instagram</a><a id="fbBtn" href="#" target="_blank">Facebook</a></div>
+</div></header>
+<section id="gallery"><p class="kick">PORTFOLIO</p><h2>Recent work</h2>
+<div class="cats" id="cats"></div><div class="grid" id="grid"></div></section>
+<section id="about"><p class="kick">ABOUT</p><h2>Behind the camera</h2>
+<p class="about" id="aboutText"></p></section>
+<section id="packages"><p class="kick">PRICING</p><h2>Choose your package</h2>
+<div id="packList"></div></section>
+<section id="reviews"><p class="kick">REVIEWS</p><h2>Clients say</h2>
+<div id="reviewList"></div></section>
+<section id="book"><p class="kick">BOOKING</p><h2>Book a session</h2>
 <label>Full name</label><input id="name" placeholder="e.g. Ama Serwaa">
 <label>Phone / WhatsApp</label><input id="phone" type="tel" placeholder="e.g. 0541234567">
 <label>Email for confirmation</label><input id="email" type="email" placeholder="e.g. ama@gmail.com">
@@ -92,27 +106,35 @@ footer a{color:var(--accent);font-family:Arial;text-decoration:none;margin:0 10p
 <label>Time</label><div class="times" id="times"></div>
 <div class="summary">
 <div><span>Total</span><b id="total"></b></div>
-<div><span id="depositLabel">Deposit now</span><b id="deposit"></b></div>
+<div><span id="depositLabel"></span><b id="deposit"></b></div>
 <div><span>Balance on shoot day</span><span id="balance"></span></div>
-<div><span>Pay deposit to MoMo</span><b id="momoText"></b></div>
-</div>
+<div><span>Pay deposit to MoMo</span><b id="momoText"></b></div></div>
 <button class="confirm" id="confirmBtn" onclick="confirmBooking()">Confirm Booking</button>
 <div class="msg" id="msg"></div>
 <h2 style="margin-top:56px;font-size:30px">Cancel my booking</h2>
 <label>Booking code</label><input id="cancelCode" placeholder="e.g. ATM-4821">
-<label>Phone used</label><input id="cancelPhone" type="tel" placeholder="e.g. 0541234567">
+<label>Phone used</label><input id="cancelPhone" type="tel">
 <button class="ghost" onclick="cancelBooking()">Cancel Booking</button>
-<div class="msg" id="cancelMsg"></div>
-</section>
-<footer>
-<div class="logo" id="bizNameFoot">ATM Studio</div>
+<div class="msg" id="cancelMsg"></div></section>
+<section id="faq"><p class="kick">FAQ</p><h2>Questions</h2><div id="faqList"></div></section>
+<footer><div class="logo" id="bizNameFoot"></div>
 <p><span id="cityFoot"></span><br><a id="phoneFoot" href="#"></a></p>
 <a id="igFoot" href="#" target="_blank">Instagram</a>
 <a id="fbFoot" href="#" target="_blank">Facebook</a>
 <a id="waFoot" href="#" target="_blank">WhatsApp</a>
-<p style="color:#666;font-size:12px">© <span id="bizNameCopy"></span></p>
-</footer>
-<nav class="bar"><a href="#gallery">☰ Menu</a><a class="mid" href="#book">Book a session</a><a id="askBtn" href="#" target="_blank">Ask</a></nav>
+<p style="color:#666;font-size:12px">© <span id="bizNameCopy"></span></p></footer>
+<div id="menu"><button class="close" onclick="toggleMenu(false)">×</button>
+<div class="logo" id="bizNameMenu" style="margin-bottom:30px"></div>
+<a href="#gallery" onclick="toggleMenu(false)">Gallery</a>
+<a href="#about" onclick="toggleMenu(false)">About</a>
+<a href="#packages" onclick="toggleMenu(false)">Packages</a>
+<a href="#reviews" onclick="toggleMenu(false)">Reviews</a>
+<a href="#book" onclick="toggleMenu(false)">Book a session</a>
+<a href="#faq" onclick="toggleMenu(false)">FAQ</a></div>
+<div id="lightbox"><button class="close" onclick="closeLight()">×</button>
+<img id="lightImg"><p id="lightCat"></p>
+<a class="btn" href="#book" onclick="closeLight()">Book similar shoot</a></div>
+<nav class="bar"><button onclick="toggleMenu(true)">☰ Menu</button><a class="mid" href="#book">Book a session</a><a id="askBtn" href="#" target="_blank">Ask</a></nav>
 <script>
 firebase.initializeApp({
 apiKey:"AIzaSyAkjdEsWqUsxbgqaY65Iedrs6ZIQM_8SP4",
@@ -120,15 +142,17 @@ authDomain:"atm-studio-82790.firebaseapp.com",
 projectId:"atm-studio-82790",
 storageBucket:"atm-studio-82790.firebasestorage.app",
 messagingSenderId:"527935286006",
-appId:"1:527935286006:web:27222f46d00835b4bd5ad7",
-measurementId:"G-Y8P36CLLYV"
+appId:"1:527935286006:web:27222f46d00835b4bd5ad7"
 });
 var db=firebase.firestore();
 var S={
-bizName:"ATM Studio",tagline:"Your moment, beautifully kept.",city:"Accra, Ghana",
+bizName:"ATM Photography",tagline:"Your moment, beautifully kept.",city:"Accra, Ghana",
 currency:"GH₵",depositPercent:50,accent:"#c9a24b",bg:"#000000",
 phone:"0550821570",whatsapp:"233550821570",momo:"0550821570",
 instagram:"https://instagram.com/atm_5826",facebook:"https://facebook.com/atm_5826",
+aboutText:"I am a photographer in Accra capturing weddings, birthdays, graduation and studio portraits. My goal is simple: make you comfortable, catch real moments, and deliver photos you will love for years.",
+reviews:"Ama S. | 5 | He made me feel so comfortable and the photos came out beautiful.\nKwame M. | 5 | Booked for graduation, delivery was fast and quality was top.\nEfua A. | 5 | My birthday shoot was amazing, I will book again.",
+faqs:"How do I book? | Choose a package, date and time above, then pay the deposit to MoMo to confirm.\nWhen do I get my photos? | Edited photos are delivered within 3 to 7 days depending on package.\nCan I reschedule? | Yes, message us on WhatsApp at least 24 hours before your shoot.",
 heroImages:"https://images.unsplash.com/photo-1519741497674-611481863552?w=1200\nhttps://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=1200\nhttps://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=1200\nhttps://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=1200",
 galleryImages:"Weddings | https://images.unsplash.com/photo-1519741497674-611481863552?w=700\nStudio | https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=700\nBirthday | https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=700\nGraduation | https://images.unsplash.com/photo-1571260899304-425eee4c7efc?w=700",
 packages:"Basic Shoot | 300 | 30 minutes, 1 outfit, 10 edited photos\nPremium Shoot | 600 | 1 hour, 2 outfits, 25 edited photos\nBirthday Shoot | 800 | 1 hour 30 minutes, 3 outfits, 35 edited photos\nGraduation Shoot | 500 | 45 minutes, 2 outfits, 20 edited photos",
@@ -139,6 +163,9 @@ function $(id){return document.getElementById(id);}
 function money(n){return S.currency+Math.round(n);}
 function lines(t){return String(t||"").split(/[\n,]+/).map(function(x){return x.trim();}).filter(Boolean);}
 function rows(t){return String(t||"").split("\n").map(function(x){return x.trim();}).filter(Boolean);}
+function toggleMenu(o){$("menu").style.display=o?"block":"none";}
+function openLight(src,cat){$("lightImg").src=src;$("lightCat").textContent=cat;$("lightbox").style.display="flex";}
+function closeLight(){$("lightbox").style.display="none";}
 async function init(){
 try{
 var d=await db.collection("settings").doc("site").get();
@@ -150,67 +177,92 @@ function apply(){
 document.title=S.bizName+" | Photography in "+S.city;
 document.documentElement.style.setProperty("--accent",S.accent);
 document.documentElement.style.setProperty("--bg",S.bg);
-$("bizNameTop").textContent=S.bizName;
-$("bizNameFoot").textContent=S.bizName;
-$("bizNameCopy").textContent=S.bizName;
+["bizNameTop","bizNameFoot","bizNameCopy","bizNameMenu"].forEach(function(id){$(id).textContent=S.bizName;});
 $("taglineText").textContent=S.tagline;
-$("cityText").textContent=S.city;
-$("cityFoot").textContent=S.city;
-$("callBtn").textContent=S.phone;
-$("callBtn").href="tel:+"+S.whatsapp;
-$("phoneFoot").textContent=S.phone;
-$("phoneFoot").href="tel:+"+S.whatsapp;
+$("cityText").textContent=S.city;$("cityFoot").textContent=S.city;
+$("aboutText").textContent=S.aboutText;
+$("callBtn").textContent=S.phone;$("callBtn").href="tel:+"+S.whatsapp;
+$("phoneFoot").textContent=S.phone;$("phoneFoot").href="tel:+"+S.whatsapp;
 $("igBtn").href=S.instagram;$("igFoot").href=S.instagram;
 $("fbBtn").href=S.facebook;$("fbFoot").href=S.facebook;
 $("waFoot").href="https://wa.me/"+S.whatsapp;
 $("askBtn").href="https://wa.me/"+S.whatsapp;
 $("momoText").textContent=S.momo;
 $("depositLabel").textContent="Deposit now ("+S.depositPercent+"%)";
-var hero=rows(S.heroImages);
-$("heroImgs").innerHTML=hero.map(function(u,n){return "<img class='"+(n===0?"on":"")+"' src='"+u+"'>";}).join("");
+$("heroImgs").innerHTML=rows(S.heroImages).map(function(u,n){
+return "<img class='"+(n===0?"on":"")+"' src='"+u+"'>";}).join("");
 var pics=document.querySelectorAll(".hero img"),i=0;
-if(pics.length>1)setInterval(function(){pics[i].classList.remove("on");i=(i+1)%pics.length;pics[i].classList.add("on");},4000);
-var photos=rows(S.galleryImages).map(function(r){var p=r.split("|");return [(p[0]||"Studio").trim(),(p[1]||"").trim()];}).filter(function(p){return p[1];});
+if(pics.length>1)setInterval(function(){
+pics[i].classList.remove("on");i=(i+1)%pics.length;pics[i].classList.add("on");},4000);
+var photos=rows(S.galleryImages).map(function(r){
+var p=r.split("|");return [(p[0]||"Studio").trim(),(p[1]||"").trim()];
+}).filter(function(p){return p[1];});
 var cats=["All"];
 photos.forEach(function(p){if(cats.indexOf(p[0])<0)cats.push(p[0]);});
-$("grid").innerHTML=photos.map(function(p){
-return "<figure data-cat='"+p[0]+"'><img loading='lazy' src='"+p[1]+"'><figcaption>"+p[0]+"</figcaption></figure>";
-}).join("");
+$("grid").innerHTML="";
+photos.forEach(function(p){
+var f=document.createElement("figure");f.dataset.cat=p[0];
+f.innerHTML="<img loading='lazy' src='"+p[1]+"'><figcaption>"+p[0]+"</figcaption>";
+f.onclick=function(){openLight(p[1].replace("w=700","w=1400"),p[0]);};
+$("grid").appendChild(f);
+});
 $("cats").innerHTML="";
 cats.forEach(function(c,n){
 var b=document.createElement("button");b.textContent=c;if(n===0)b.className="on";
 b.onclick=function(){
 $("cats").querySelectorAll("button").forEach(function(x){x.classList.remove("on");});
 b.classList.add("on");
-$("grid").querySelectorAll("figure").forEach(function(f){f.classList.toggle("hide",c!=="All"&&f.dataset.cat!==c);});
+$("grid").querySelectorAll("figure").forEach(function(f){
+f.classList.toggle("hide",c!=="All"&&f.dataset.cat!==c);});
 };
 $("cats").appendChild(b);
 });
-var packs=rows(S.packages).map(function(r){var p=r.split("|");return {name:(p[0]||"").trim(),price:Number(p[1])||0,desc:(p[2]||"").trim()};});
+var packs=rows(S.packages).map(function(r){
+var p=r.split("|");
+return {name:(p[0]||"").trim(),price:Number(p[1])||0,desc:(p[2]||"").trim()};
+});
 $("packList").innerHTML=packs.map(function(p,n){
 var items=p.desc.split(",").map(function(x){return "<li>"+x.trim()+"</li>";}).join("");
-return "<div class='pack"+(n===1?" hot":"")+"'><h3>"+p.name+(n===1?" ⭐":"")+"</h3><div class='price'>"+money(p.price)+"</div><ul>"+items+"</ul><a href='#book' onclick='pickPack("+n+")'>Book "+p.name+"</a></div>";
+return "<div class='pack"+(n===1?" hot":"")+"'><h3>"+p.name+(n===1?" ⭐":"")+
+"</h3><div class='price'>"+money(p.price)+"</div><ul>"+items+
+"</ul><a href='#book' onclick='pickPack("+n+")'>Book "+p.name+"</a></div>";
 }).join("");
 $("package").innerHTML=packs.map(function(p){
 return "<option value='"+p.price+"' data-name='"+p.name+"'>"+p.name+" - "+money(p.price)+"</option>";
 }).join("");
-var adds=rows(S.addons).map(function(r){var p=r.split("|");return {name:(p[0]||"").trim(),price:Number(p[1])||0};});
-$("addonList").innerHTML=adds.map(function(a){
-return "<div class='addon'><span>"+a.name+" - "+money(a.price)+"</span><input class='extra' type='checkbox' value='"+a.price+"' data-name='"+a.name+"' onchange='calc()'></div>";
+$("addonList").innerHTML=rows(S.addons).map(function(r){
+var p=r.split("|"),name=(p[0]||"").trim(),price=Number(p[1])||0;
+return "<div class='addon'><span>"+name+" - "+money(price)+
+"</span><input class='extra' type='checkbox' value='"+price+
+"' data-name='"+name+"' onchange='calc()'></div>";
+}).join("");
+$("reviewList").innerHTML=rows(S.reviews).map(function(r){
+var p=r.split("|"),stars="★★★★★".slice(0,Number(p[1])||5);
+return "<div class='card'><div class='stars'>"+stars+"</div><p>“"+
+(p[2]||"").trim()+"”</p><b>"+(p[0]||"").trim()+"</b></div>";
+}).join("");
+$("faqList").innerHTML=rows(S.faqs).map(function(r){
+var p=r.split("|");
+return "<details><summary>"+(p[0]||"").trim()+"</summary><p>"+
+(p[1]||"").trim()+"</p></details>";
 }).join("");
 $("date").min=new Date().toISOString().split("T")[0];
 calc();loadTimes();
 }
-function sendMail(b,subject,rowsArr){
+function sendMail(b,subject,arr){
 if(!b||!b.email||!window.emailjs)return;
 try{
 emailjs.init({publicKey:S.emailPublicKey});
-emailjs.send(S.emailServiceId,S.emailTemplateId,{to_email:b.email,subject:subject,message:"<div style='font:16px/1.7 Arial'>"+rowsArr.join("<br>")+"</div>"}).catch(function(e){console.log("Email error",e);});
-}catch(e){console.log("Email error",e);}
+emailjs.send(S.emailServiceId,S.emailTemplateId,{
+to_email:b.email,subject:subject,
+message:"<div style='font:16px/1.7 Arial'>"+arr.join("<br>")+"</div>"
+}).catch(function(e){console.log(e);});
+}catch(e){console.log(e);}
 }
 function calc(){
 var total=Number($("package").value||0);
-document.querySelectorAll(".extra").forEach(function(e){if(e.checked)total+=Number(e.value);});
+document.querySelectorAll(".extra").forEach(function(e){
+if(e.checked)total+=Number(e.value);});
 var dep=total*Number(S.depositPercent)/100;
 $("total").textContent=money(total);
 $("deposit").textContent=money(dep);
@@ -224,8 +276,10 @@ selectedTime="";$("times").innerHTML="";
 var booked=[];
 if($("date").value){
 try{
-var snap=await db.collection("slots").where("date","==",$("date").value).get();
-snap.forEach(function(d){var b=d.data();if(b.status!=="Cancelled")booked.push(b.time);});
+var snap=await db.collection("slots")
+.where("date","==",$("date").value).get();
+snap.forEach(function(d){
+if(d.data().status!=="Cancelled")booked.push(d.data().time);});
 }catch(e){console.log(e);}
 }
 lines(S.times).forEach(function(t){
@@ -233,7 +287,8 @@ var b=document.createElement("button");b.textContent=t;
 b.disabled=!$("date").value||booked.indexOf(t)>-1;
 b.onclick=function(){
 selectedTime=t;
-$("times").querySelectorAll("button").forEach(function(x){x.classList.remove("on");});
+$("times").querySelectorAll("button")
+.forEach(function(x){x.classList.remove("on");});
 b.classList.add("on");
 };
 $("times").appendChild(b);
@@ -241,46 +296,75 @@ $("times").appendChild(b);
 }
 async function confirmBooking(){
 var msg=$("msg");msg.style.display="block";
-var name=$("name").value.trim(),phone=$("phone").value.trim(),email=$("email").value.trim();
+var name=$("name").value.trim(),
+phone=$("phone").value.trim(),
+email=$("email").value.trim();
 if(name.length<3){msg.textContent="Please enter your full name.";return;}
-if(!/^0\d{9}$/.test(phone)){msg.textContent="Enter a valid 10-digit phone number.";return;}
+if(!/^0\d{9}$/.test(phone)){
+msg.textContent="Enter a valid 10-digit phone number.";return;}
 if(!$("date").value){msg.textContent="Please choose a date.";return;}
 if(!selectedTime){msg.textContent="Please choose a time.";return;}
-var pkg=$("package"),pname=pkg.options[pkg.selectedIndex].dataset.name;
+var pkg=$("package"),
+pname=pkg.options[pkg.selectedIndex].dataset.name;
 var extras=[];
-document.querySelectorAll(".extra").forEach(function(e){if(e.checked)extras.push(e.dataset.name);});
-var total=calc(),deposit=Math.round(total*Number(S.depositPercent)/100);
+document.querySelectorAll(".extra").forEach(function(e){
+if(e.checked)extras.push(e.dataset.name);});
+var total=calc(),
+deposit=Math.round(total*Number(S.depositPercent)/100);
 var code="ATM-"+Math.floor(1000+Math.random()*9000);
-var date=$("date").value,time=selectedTime,slotId=date+"_"+time;
-var currentBooking={code:code,name:name,phone:phone,email:email,package:pname,packageName:pname,extras:extras,date:date,time:time,total:total,deposit:deposit,status:"Pending",createdAt:new Date().toISOString()};
-$("confirmBtn").disabled=true;msg.textContent="Saving your booking...";
+var date=$("date").value,time=selectedTime;
+var booking={code:code,name:name,phone:phone,email:email,
+package:pname,packageName:pname,extras:extras,
+date:date,time:time,total:total,deposit:deposit,
+status:"Pending",createdAt:new Date().toISOString()};
+$("confirmBtn").disabled=true;
+msg.textContent="Saving your booking...";
 try{
-var slot=await db.collection("slots").doc(slotId).get();
-if(slot.exists&&slot.data().status!=="Cancelled"){msg.textContent="Sorry, "+date+" at "+time+" is already booked.";loadTimes();return;}
-await db.collection("slots").doc(slotId).set({date:date,time:time,code:code,status:"Booked"});
-await db.collection("bookings").doc(code).set(currentBooking);
-sendMail(currentBooking,"Booking Received - "+code+" | "+S.bizName,[
+var slot=await db.collection("slots").doc(date+"_"+time).get();
+if(slot.exists&&slot.data().status!=="Cancelled"){
+msg.textContent="Sorry, that time is already booked.";
+loadTimes();$("confirmBtn").disabled=false;return;
+}
+await db.collection("slots").doc(date+"_"+time)
+.set({date:date,time:time,code:code,status:"Booked"});
+await db.collection("bookings").doc(code).set(booking);
+sendMail(booking,"Booking Received - "+code+" | "+S.bizName,[
 "Hello "+name+",","","Your booking was received.",
-"Code: "+code,"Package: "+pname,"Date: "+date+" at "+time,
-"Total: "+money(total),"Deposit: "+money(deposit)+" to MoMo "+S.momo
+"Code: "+code,"Package: "+pname,
+"Date: "+date+" at "+time,
+"Total: "+money(total),
+"Deposit: "+money(deposit)+" to MoMo "+S.momo
 ]);
-msg.innerHTML="<b>✅ Booking received!</b><br>Code: <b>"+code+"</b><br>"+pname+"<br>"+date+" at "+time+"<br>Check your email. Now pay deposit <b>"+money(deposit)+"</b> to MoMo <b>"+S.momo+"</b> to confirm 👇<br><br><a style='color:#25D366' target='_blank' href='https://wa.me/"+S.whatsapp+"?text="+encodeURIComponent("Hello "+S.bizName+", I just booked. Code: "+code+", "+pname+", "+date+" "+time)+"'>Send booking on WhatsApp</a>";
+msg.innerHTML="<b>✅ Booking received!</b><br>Code: <b>"+code+
+"</b><br>"+pname+"<br>"+date+" at "+time+
+"<br>Check your email. Pay deposit <b>"+money(deposit)+
+"</b> to MoMo <b>"+S.momo+"</b> 👇<br><br>"+
+"<a style='color:#25D366' target='_blank' href='https://wa.me/"+
+S.whatsapp+"?text="+encodeURIComponent(
+"Hello "+S.bizName+", I just booked. Code: "+code+
+", "+pname+", "+date+" "+time)+
+"'>Send booking on WhatsApp</a>";
 loadTimes();
 }catch(e){msg.textContent="Error saving: "+e.message;}
 $("confirmBtn").disabled=false;
 }
 async function cancelBooking(){
-var msg=$("cancelMsg");msg.style.display="block";msg.textContent="Checking...";
-var code=$("cancelCode").value.trim().toUpperCase(),phone=$("cancelPhone").value.trim();
+var msg=$("cancelMsg");
+msg.style.display="block";msg.textContent="Checking...";
+var code=$("cancelCode").value.trim().toUpperCase(),
+phone=$("cancelPhone").value.trim();
 try{
 var d=await db.collection("bookings").doc(code).get();
-if(!d.exists||d.data().phone!==phone||d.data().status==="Cancelled"){
-msg.textContent="Booking not found. Check code and phone.";return;
+if(!d.exists||d.data().phone!==phone||
+d.data().status==="Cancelled"){
+msg.textContent="Booking not found. Check code and phone.";
+return;
 }
 var b=d.data();
 await d.ref.update({status:"Cancelled"});
-await db.collection("slots").doc(b.date+"_"+b.time).update({status:"Cancelled"});
-msg.textContent="Booking "+code+" cancelled. The time is now free.";
+await db.collection("slots").doc(b.date+"_"+b.time)
+.update({status:"Cancelled"});
+msg.textContent="Booking "+code+" cancelled. Time is now free.";
 loadTimes();
 }catch(e){msg.textContent="Error: "+e.message;}
 }
