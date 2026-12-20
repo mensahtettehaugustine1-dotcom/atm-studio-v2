@@ -18,6 +18,8 @@ body{background:#000;color:#fff;padding-bottom:64px}
 .words h1{font-size:52px;line-height:1.05;font-weight:normal;margin:12px 0}
 .words span{font-family:Arial;color:#ddd;line-height:1.6}
 .btn{display:inline-block;margin-top:24px;background:#c9a24b;color:#000;text-decoration:none;padding:16px 28px;border-radius:40px;font-family:Arial;font-weight:bold}
+.social{margin-top:18px;font-family:Arial}
+.social a{color:#fff;text-decoration:none;margin-right:18px;border-bottom:1px solid #c9a24b;padding-bottom:3px}
 section{padding:56px 20px}
 .kick{color:#c9a24b;letter-spacing:4px;font-family:Arial;font-size:12px;text-align:center}
 h2{font-size:38px;font-weight:normal;text-align:center;margin:12px 0 28px}
@@ -46,6 +48,9 @@ input,select{width:100%;padding:15px;border-radius:12px;border:1px solid #333;ba
 .summary div{display:flex;justify-content:space-between}
 .confirm{width:100%;padding:17px;margin-top:16px;border:0;border-radius:40px;background:#c9a24b;color:#000;font-family:Arial;font-weight:bold;font-size:17px}
 .msg{display:none;margin-top:16px;padding:16px;border-radius:14px;font-family:Arial;line-height:1.7;background:#10251a;border:1px solid #35d07f}
+footer{padding:44px 20px;text-align:center;border-top:1px solid #222}
+footer p{font-family:Arial;color:#aaa;margin:14px 0 22px;line-height:1.7}
+footer a{color:#c9a24b;font-family:Arial;text-decoration:none;margin:0 10px}
 .bar{position:fixed;left:0;right:0;bottom:0;height:64px;background:#111;display:flex;z-index:5;border-top:1px solid #333}
 .bar a{flex:1;display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;font-family:Arial;font-size:14px}
 .bar a.mid{background:#c9a24b;color:#000;font-weight:bold}
@@ -56,10 +61,14 @@ input,select{width:100%;padding:15px;border-radius:12px;border:1px solid #333;ba
 <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=1200">
 <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=1200">
 <div class="shade"></div>
-<div class="top"><div class="logo">ATM <b>STUDIO</b></div><a class="call" href="#book">Book now</a></div>
+<div class="top"><div class="logo">ATM <b>STUDIO</b></div><a class="call" href="tel:+233550821570">0550821570</a></div>
 <div class="words"><p>ACCRA, GHANA</p><h1>Your moment,<br>beautifully kept.</h1>
 <span>Weddings, birthdays, graduation and studio portraits.</span><br>
-<a class="btn" href="#book">Book a session</a></div>
+<a class="btn" href="#book">Book a session</a>
+<div class="social">
+<a href="https://instagram.com/atm_5826" target="_blank">Instagram</a>
+<a href="https://facebook.com/atm_5826" target="_blank">Facebook</a>
+</div></div>
 </header>
 
 <section id="gallery">
@@ -110,7 +119,16 @@ input,select{width:100%;padding:15px;border-radius:12px;border:1px solid #333;ba
 <div class="msg" id="msg"></div>
 </section>
 
-<nav class="bar"><a href="#gallery">☰ Menu</a><a class="mid" href="#book">Book a session</a><a href="#">Ask</a></nav>
+<footer>
+<div class="logo">ATM <b>STUDIO</b></div>
+<p>Accra, Ghana<br><a href="tel:+233550821570">0550821570</a></p>
+<a href="https://instagram.com/atm_5826" target="_blank">Instagram</a>
+<a href="https://facebook.com/atm_5826" target="_blank">Facebook</a>
+<a href="https://wa.me/233550821570" target="_blank">WhatsApp</a>
+<p style="color:#666;font-size:12px">© ATM Studio</p>
+</footer>
+
+<nav class="bar"><a href="#gallery">☰ Menu</a><a class="mid" href="#book">Book a session</a><a href="https://wa.me/233550821570" target="_blank">Ask</a></nav>
 <script>
 var pics=document.querySelectorAll(".hero img"),i=0;
 setInterval(function(){pics[i].classList.remove("on");i=(i+1)%pics.length;pics[i].classList.add("on");},4000);
@@ -172,7 +190,7 @@ if(!/^0\d{9}$/.test($("phone").value.trim())){msg.textContent="Enter a valid 10-
 if(!$("date").value){msg.textContent="Please choose a date.";return;}
 if(!selectedTime){msg.textContent="Please choose a time.";return;}
 var code="BK-"+Math.floor(1000+Math.random()*9000);
-msg.innerHTML="<b>Booking received!</b><br>Code: <b>"+code+"</b><br>"+$("date").value+" at "+selectedTime+"<br>Deposit: <b>"+$("deposit").textContent+"</b>";
+msg.innerHTML="<b>Booking received!</b><br>Code: <b>"+code+"</b><br>"+$("date").value+" at "+selectedTime+"<br>Deposit: <b>"+$("deposit").textContent+"</b><br><br><a style='color:#25D366' href='https://wa.me/233550821570?text="+encodeURIComponent("Hello ATM Studio, I just booked. Code: "+code)+"' target='_blank'>Send booking on WhatsApp</a>";
 }
 $("date").min=new Date().toISOString().split("T")[0];
 calc();
