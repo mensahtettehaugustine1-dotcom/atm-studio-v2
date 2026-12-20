@@ -75,12 +75,10 @@ footer a{color:#c9a24b;font-family:Arial;text-decoration:none;margin:0 10px}
 <a href="https://facebook.com/atm_5826" target="_blank">Facebook</a>
 </div></div>
 </header>
-
 <section id="gallery">
 <p class="kick">PORTFOLIO</p><h2>Recent work</h2>
 <div class="cats" id="cats"></div><div class="grid" id="grid"></div>
 </section>
-
 <section id="packages">
 <p class="kick">PRICING</p><h2>Choose your package</h2>
 <div class="pack"><h3>Basic Shoot</h3><div class="price">GH₵300</div>
@@ -96,7 +94,6 @@ footer a{color:#c9a24b;font-family:Arial;text-decoration:none;margin:0 10px}
 <ul><li>45 minutes</li><li>2 outfits</li><li>20 edited photos</li><li>Gown portraits</li></ul>
 <a href="#book" onclick="pickPack(3)">Book Graduation</a></div>
 </section>
-
 <section id="book">
 <p class="kick">BOOKING</p><h2>Book a session</h2>
 <label>Full name</label><input id="name" placeholder="e.g. Ama Serwaa">
@@ -123,14 +120,12 @@ footer a{color:#c9a24b;font-family:Arial;text-decoration:none;margin:0 10px}
 </div>
 <button class="confirm" id="confirmBtn" onclick="confirmBooking()">Confirm Booking</button>
 <div class="msg" id="msg"></div>
-
 <h2 style="margin-top:56px;font-size:30px">Cancel my booking</h2>
-<label>Booking code</label><input id="cancelCode" placeholder="e.g. BK-4821">
+<label>Booking code</label><input id="cancelCode" placeholder="e.g. ATM-4821">
 <label>Phone used</label><input id="cancelPhone" type="tel" placeholder="e.g. 0541234567">
 <button class="ghost" onclick="cancelBooking()">Cancel Booking</button>
 <div class="msg" id="cancelMsg"></div>
 </section>
-
 <footer>
 <div class="logo">ATM <b>STUDIO</b></div>
 <p>Accra, Ghana<br><a href="tel:+233550821570">0550821570</a></p>
@@ -139,7 +134,6 @@ footer a{color:#c9a24b;font-family:Arial;text-decoration:none;margin:0 10px}
 <a href="https://wa.me/233550821570" target="_blank">WhatsApp</a>
 <p style="color:#666;font-size:12px">© ATM Studio</p>
 </footer>
-
 <nav class="bar"><a href="#gallery">☰ Menu</a><a class="mid" href="#book">Book a session</a><a href="https://wa.me/233550821570" target="_blank">Ask</a></nav>
 <script>
 firebase.initializeApp({
@@ -152,7 +146,7 @@ appId:"1:527935286006:web:27222f46d00835b4bd5ad7",
 measurementId:"G-Y8P36CLLYV"
 });
 var db=firebase.firestore();
-var S={};
+var S={bizName:"ATM Studio",currency:"GH₵"};
 async function loadSettings(){try{var d=await db.collection("settings").doc("site").get();if(d.exists){var x=d.data();Object.keys(x).forEach(function(k){if(x[k]!=="")S[k]=x[k];});}}catch(e){}}
 loadSettings();
 function sendMail(b,subject,rows){
@@ -206,13 +200,13 @@ return total;
 }
 function pickPack(n){$("package").selectedIndex=n;calc();}
 var selectedTime="";
-var TIMES=["9:00 AM","11:00 AM","1:00 PM","3:00 PM","5:00 PM","7:00 PM"];
+var TIMES=["09:00","11:00","13:00","15:00","17:00","19:00"];
 async function loadTimes(){
 selectedTime="";$("times").innerHTML="";
 var booked=[];
 if($("date").value){
 try{
-var snap=await db.collection("bookings").where("date","==",$("date").value).get();
+var snap=await db.collection("slots").where("date","==",$("date").value).get();
 snap.forEach(function(d){var b=d.data();if(b.status!=="Cancelled")booked.push(b.time);});
 }catch(e){console.log(e);}
 }
@@ -234,34 +228,26 @@ if(name.length<3){msg.textContent="Please enter your full name.";return;}
 if(!/^0\d{9}$/.test(phone)){msg.textContent="Enter a valid 10-digit phone number.";return;}
 if(!$("date").value){msg.textContent="Please choose a date.";return;}
 if(!selectedTime){msg.textContent="Please choose a time.";return;}
-var sel=$("package").options[$("package").selectedIndex];
+var pkg=$("package"),pname=pkg.options[pkg.selectedIndex].dataset.name;
 var extras=[];
 document.querySelectorAll(".extra").forEach(function(e){if(e.checked)extras.push(e.dataset.name);});
-var total=calc();
-var b={
-code:"BK-"+Math.floor(1000+Math.random()*9000),
-name:name,phone:phone,email:email,
-package:sel.dataset.name,packageName:sel.dataset.name,
-extras:extras,addons:extras,
-date:$("date").value,time:selectedTime,
-total:total,deposit:total/2,balance:total/2,
-status:"Pending",createdAt:new Date().toISOString()
-};
+var total=calc(),deposit=total/2;
+var code="ATM-"+Math.floor(1000+Math.random()*9000);
+var date=$("date").value,time=selectedTime,slotId=date+"_"+time;
+var currentBooking={code:code,name:name,phone:phone,email:email,package:pname,packageName:pname,extras:extras,date:date,time:time,total:total,deposit:deposit,status:"Pending",createdAt:new Date().toISOString()};
 $("confirmBtn").disabled=true;msg.textContent="Saving your booking...";
 try{
-var snap=await db.collection("bookings").where("date","==",b.date).where("time","==",b.time).get();
-var taken=false;
-snap.forEach(function(d){if(d.data().status!=="Cancelled")taken=true;});
-if(taken){msg.textContent="That time was just booked. Choose another.";loadTimes();return;}
-await db.collection("bookings").add(b);
-sendMail(b,"ATM Studio booking confirmed "+b.code,[
-"Hello "+b.name+",","Your ATM Studio booking is confirmed.",
-"Code: "+b.code,"Package: "+b.packageName,
-"Date: "+b.date+" at "+b.time,
-"Total: "+money(b.total),"Deposit: "+money(b.deposit)+" to MoMo 0550821570",
-"Balance: "+money(b.balance)
+var slot=await db.collection("slots").doc(slotId).get();
+if(slot.exists&&slot.data().status!=="Cancelled"){msg.textContent="Sorry, "+date+" at "+time+" is already booked.";loadTimes();return;}
+await db.collection("slots").doc(slotId).set({date:date,time:time,code:code,status:"Booked"});
+await db.collection("bookings").doc(code).set(currentBooking);
+sendMail(currentBooking,"Booking Received - "+code+" | "+S.bizName,[
+"Hello "+name+",","","Your booking was received.",
+"Code: "+code,"Package: "+pname,
+"Date: "+date+" at "+time,
+"Total: "+money(total),"Deposit: "+money(deposit)+" to MoMo 0550821570"
 ]);
-msg.innerHTML="<b>Booking confirmed!</b><br>Code: <b>"+b.code+"</b><br>"+b.packageName+"<br>"+b.date+" at "+b.time+"<br>Pay deposit <b>"+money(b.deposit)+"</b> to MoMo <b>0550821570</b><br><br><a style='color:#25D366' target='_blank' href='https://wa.me/233550821570?text="+encodeURIComponent("Hello ATM Studio, I just booked. Code: "+b.code+", "+b.packageName+", "+b.date+" "+b.time)+"'>Send booking on WhatsApp</a>";
+msg.innerHTML="<b>✅ Booking received!</b><br>Code: <b>"+code+"</b><br>"+pname+"<br>"+date+" at "+time+"<br>Check your email. Now pay deposit <b>"+money(deposit)+"</b> to MoMo <b>0550821570</b> to confirm 👇<br><br><a style='color:#25D366' target='_blank' href='https://wa.me/233550821570?text="+encodeURIComponent("Hello ATM Studio, I just booked. Code: "+code+", "+pname+", "+date+" "+time)+"'>Send booking on WhatsApp</a>";
 loadTimes();
 }catch(e){msg.textContent="Error saving: "+e.message;}
 $("confirmBtn").disabled=false;
@@ -270,16 +256,15 @@ async function cancelBooking(){
 var msg=$("cancelMsg");msg.style.display="block";msg.textContent="Checking...";
 var code=$("cancelCode").value.trim().toUpperCase(),phone=$("cancelPhone").value.trim();
 try{
-var snap=await db.collection("bookings").where("code","==",code).get();
-var done=false;
-for(var j=0;j<snap.docs.length;j++){
-var d=snap.docs[j];
-if(d.data().phone===phone&&d.data().status!=="Cancelled"){
-await d.ref.update({status:"Cancelled"});done=true;
+var d=await db.collection("bookings").doc(code).get();
+if(!d.exists||d.data().phone!==phone||d.data().status==="Cancelled"){
+msg.textContent="Booking not found. Check code and phone.";return;
 }
-}
-msg.textContent=done?"Booking "+code+" cancelled. The time is now free.":"Booking not found. Check code and phone.";
-if(done)loadTimes();
+var b=d.data();
+await d.ref.update({status:"Cancelled"});
+await db.collection("slots").doc(b.date+"_"+b.time).update({status:"Cancelled"});
+msg.textContent="Booking "+code+" cancelled. The time is now free.";
+loadTimes();
 }catch(e){msg.textContent="Error: "+e.message;}
 }
 $("date").min=new Date().toISOString().split("T")[0];
