@@ -345,4 +345,62 @@ addBtn(findBox(function(v){return v.indexOf("Weddings |")>-1;}),
 },800);
 })();
 </script>
+<script>
+(function(){
+var CLOUD="v1joq6do",PRESET="atm_upload";
+async function upload(file){
+var fd=new FormData();
+fd.append("file",file);
+fd.append("upload_preset",PRESET);
+var r=await fetch("https://api.cloudinary.com/v1_1/"+CLOUD+"/image/upload",
+{method:"POST",body:fd});
+var j=await r.json();
+if(!j.secure_url)throw new Error(j.error?j.error.message:"Upload failed");
+return j.secure_url;
+}
+function addBtn(box,label,format){
+if(!box||box.dataset.up)return;
+box.dataset.up="1";
+var btn=document.createElement("button");
+btn.type="button";btn.textContent=label;
+btn.style.cssText="display:block;width:100%;padding:14px;margin:8px 0 18px;background:#c9a24b;color:#000;border:0;border-radius:10px;font-weight:700;font-size:16px";
+var inp=document.createElement("input");
+inp.type="file";inp.accept="image/*";inp.multiple=true;
+inp.style.display="none";
+btn.onclick=function(){inp.click();};
+inp.onchange=async function(){
+if(!inp.files.length)return;
+var cat="";
+if(format==="gallery"){
+cat=prompt("Category? e.g. Weddings, Studio, Birthday, Graduation","Studio")||"Studio";
+}
+btn.disabled=true;
+for(var i=0;i<inp.files.length;i++){
+btn.textContent="Uploading "+(i+1)+"/"+inp.files.length+"...";
+try{
+var url=await upload(inp.files[i]);
+var line=format==="gallery"?cat+" | "+url:url;
+box.value=(box.value.trim()?box.value.trim()+"\n":"")+line;
+}catch(e){alert("Error: "+e.message);}
+}
+btn.disabled=false;
+btn.textContent="✅ Done! Now tap Save Settings";
+inp.value="";
+};
+box.parentNode.insertBefore(btn,box.nextSibling);
+box.parentNode.insertBefore(inp,btn.nextSibling);
+}
+var tries=0;
+var iv=setInterval(function(){
+tries++;
+document.querySelectorAll("textarea").forEach(function(box){
+if(box.value.indexOf("w=1200")>-1)
+addBtn(box,"📸 Upload Hero Photos","hero");
+if(box.value.indexOf("Weddings |")>-1)
+addBtn(box,"📸 Upload Gallery Photos","gallery");
+});
+if(tries>40)clearInterval(iv);
+},500);
+})();
+</script>
 </body></html>
