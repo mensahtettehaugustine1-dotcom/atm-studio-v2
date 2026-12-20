@@ -402,7 +402,7 @@ if(b.phone!==phone){
 msg.textContent="Phone number does not match this booking.";return;}
 if(b.status==="Cancelled"){
 msg.textContent="This booking is already cancelled.";return;}
-await ref.update({status:"Cancelled",
+await ref.update({status:"Cancelled",cancelPhone:phone,
 cancelledAt:new Date().toISOString()});
 var snap=await db.collection("slots")
 .where("code","==",code).get();
