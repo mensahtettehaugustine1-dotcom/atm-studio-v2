@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATM Studio Admin</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Arial,sans-serif}
+body{background:#000;color:#fff;padding:22px 18px 50px}
+.logo{font-family:Georgia,serif;font-size:28px;letter-spacing:3px;text-align:center}
+.logo b{color:#c9a24b}
+.sub{text-align:center;color:#aaa;margin:8px 0 26px}
+.card{background:#141414;border:1px solid #2b2b2b;border-radius:18px;padding:22px;margin-bottom:16px}
+label{display:block;font-weight:bold;margin:16px 0 7px}
+input,select{width:100%;padding:15px;border-radius:12px;border:1px solid #333;background:#1c1c1c;color:#fff;font-size:16px}
+.btn{width:100%;padding:16px;margin-top:18px;border:0;border-radius:40px;background:#c9a24b;color:#000;font-weight:bold;font-size:16px}
+.ghost{width:100%;padding:14px;margin-top:12px;border-radius:40px;background:transparent;color:#fff;border:1px solid #555;font-weight:bold}
+.msg{display:none;margin-top:14px;padding:14px;border-radius:12px;line-height:1.6;background:#2a1212;border:1px solid #ff5c5c}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.stat{background:#141414;border:1px solid #2b2b2b;border-radius:16px;padding:18px;text-align:center;color:#aaa}
+.stat strong{display:block;font-size:26px;color:#c9a24b;margin-bottom:4px}
+.booking{background:#141414;border:1px solid #2b2b2b;border-radius:16px;padding:18px;margin-bottom:12px;line-height:1.8}
+.booking b{color:#c9a24b}
+.badge{float:right;padding:4px 11px;border-radius:20px;background:#333;font-size:12px}
+.small{padding:10px 14px;border:0;border-radius:30px;margin:10px 6px 0 0;font-weight:bold}
+.done{background:#35d07f;color:#000}
+.cancel{background:#ff5c5c;color:#000}
+.pending{background:#c9a24b;color:#000}
+.del{background:#333;color:#fff}
+.wa{display:inline-block;padding:10px 14px;border-radius:30px;margin-top:10px;background:#25D366;color:#000;text-decoration:none;font-weight:bold}
+.hide{display:none}
+.empty{text-align:center;color:#888;padding:26px}
+</style></head><body>
+<div class="logo">ATM <b>STUDIO</b></div>
+<p class="sub">Admin Dashboard</p>
+
+<div class="card" id="loginBox">
+<label>Admin email</label><input id="email" type="email" placeholder="Your Firebase admin email">
+<label>Password</label><input id="password" type="password" placeholder="Password">
+<button class="btn" onclick="login()">Login</button>
+<div class="msg" id="loginMsg"></div>
+</div>
+
+<div id="adminBox" class="hide">
+<div class="stats">
+<div class="stat"><strong id="statBookings">0</strong>Total bookings</div>
+<div class="stat"><strong id="statMoney">GH₵0</strong>Expected money</div>
+<div class="stat"><strong id="statToday">0</strong>Shoots today</div>
+<div class="stat"><strong id="statPending">0</strong>Pending</div>
+</div>
+<label>Search</label><input id="search" placeholder="Name, phone or code" oninput="render()">
+<label>Status</label>
+<select id="filter" onchange="render()">
+<option>All</option><option>Pending</option><option>Done</option><option>Cancelled</option>
+</select>
+<div style="height:18px"></div>
+<div id="list"></div>
+<button class="ghost" onclick="logout()">Logout</button>
+</div>
+
+<script>
+firebase.initializeApp({
+apiKey:"AIzaSyAkjdEsWqUsxbgqaY65Iedrs6ZIQM_8SP4",
+authDomain:"atm-studio-82790.firebaseapp.com",
+projectId:"atm-studio-82790",
+storageBucket:"atm-studio-82790.firebasestorage.app",
+messagingSenderId:"527935286006",
+appId:"1:527935286006:web:27222f46d00835b4bd5ad7"
+});
+var db=firebase.firestore(),bookings=[];
+function $(id){return document.getElementById(id);}
+function money(n){return "GH₵"+Number(n||0);}
+async function login(){
+var m=$("loginMsg");m.style.display="none";
+try{await firebase.auth().signInWithEmailAndPassword($("email").value.trim(),$("password").value);}
+catch(e){m.style.display="block";m.textContent=e.message;}
+}
+function logout(){firebase.auth().signOut();}
+firebase.auth().onAuthStateChanged(function(user){
+$("loginBox").classList.toggle("hide",!!user);
+$("adminBox").classList.toggle("hide",!user);
+if(user)load();
+});
+function load(){
+db.collection("bookings").onSnapshot(function(snap){
+bookings=[];
+snap.forEach(function(d){var b=d.data();b.id=d.id;bookings.push(b);});
+bookings.sort(function(a,b){return (b.createdAt||"").localeCompare(a.createdAt||"");});
+render();
+},function(e){$("list").innerHTML="<div class='empty'>"+e.message+"</div>";});
+}
+function render(){
+var today=new Date().toISOString().split("T")[0];
+var valid=bookings.filter(function(b){return b.status!=="Cancelled";});
+$("statBookings").textContent=valid.length;
+$("statMoney").textContent=money(valid.reduce(function(s,b){return s+Number(b.total||0);},0));
+$("statToday").textContent=valid.filter(function(b){return b.date===today;}).length;
+$("statPending").textContent=bookings.filter(function(b){return b.status==="Pending";}).length;
+var q=$("search").value.toLowerCase(),f=$("filter").value;
+var shown=bookings.filter(function(b){
+return (f==="All"||b.status===f)&&
+((b.name||"").toLowerCase().indexOf(q)>-1||(b.phone||"").indexOf(q)>-1||(b.code||"").toLowerCase().indexOf(q)>-1);
+});
+$("list").innerHTML=shown.length?shown.map(function(b){
+var wa="https://wa.me/233"+String(b.phone||"").substring(1)+"?text="+encodeURIComponent("Hello "+b.name+", this is ATM Studio about your booking "+b.code);
+return "<div class='booking'><span class='badge'>"+b.status+"</span><b>"+b.code+"</b> - "+(b.packageName||b.package||"")+"<br>"+
+b.name+" • "+b.phone+"<br>"+(b.email||"")+"<br>"+
+b.date+" at "+b.time+"<br>Add-ons: "+((b.extras&&b.extras.length)?b.extras.join(", "):"None")+"<br>"+
+"Total: "+money(b.total)+" • Deposit: "+money(b.deposit||b.total/2)+"<br>"+
+"<button class='small done' onclick=\"setStatus('"+b.id+"','Done')\">Done</button>"+
+"<button class='small pending' onclick=\"setStatus('"+b.id+"','Pending')\">Pending</button>"+
+"<button class='small cancel' onclick=\"setStatus('"+b.id+"','Cancelled')\">Cancel</button>"+
+"<button class='small del' onclick=\"delBooking('"+b.id+"')\">Delete</button>"+
+"<a class='wa' target='_blank' href='"+wa+"'>WhatsApp</a></div>";
+}).join(""):"<div class='empty'>No bookings found.</div>";
+}
+async function setStatus(id,status){
+var b=bookings.filter(function(x){return x.id===id;})[0];
+await db.collection("bookings").doc(id).update({status:status});
+if(b&&b.date&&b.time){
+try{await db.collection("slots").doc(b.date+"_"+b.time).update({status:status==="Cancelled"?"Cancelled":"Booked"});}catch(e){}
+}
+}
+async function delBooking(id){
+if(!confirm("Delete booking "+id+"?"))return;
+var b=bookings.filter(function(x){return x.id===id;})[0];
+await db.collection("bookings").doc(id).delete();
+if(b&&b.date&&b.time){
+try{await db.collection("slots").doc(b.date+"_"+b.time).delete();}catch(e){}
+}
+}
+</script>
+</body></html>
