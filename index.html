@@ -29,6 +29,12 @@ h2{font-size:38px;font-weight:normal;text-align:center;margin:12px 0 28px}
 .grid img{width:100%;display:block;border-radius:6px}
 .grid figcaption{position:absolute;left:10px;bottom:10px;font-family:Arial;font-size:12px;background:rgba(0,0,0,.65);padding:5px 9px;border-radius:20px}
 .hide{display:none}
+.pack{background:#121212;border:1px solid #2b2b2b;border-radius:18px;padding:26px;margin-bottom:16px}
+.pack.hot{border-color:#c9a24b}
+.pack h3{font-size:26px;font-weight:normal}
+.price{color:#c9a24b;font-size:34px;margin:10px 0}
+.pack ul{font-family:Arial;color:#ccc;line-height:2;padding-left:18px}
+.pack a{display:block;text-align:center;margin-top:18px;background:#c9a24b;color:#000;text-decoration:none;padding:15px;border-radius:40px;font-family:Arial;font-weight:bold}
 .bar{position:fixed;left:0;right:0;bottom:0;height:64px;background:#111;display:flex;z-index:5;border-top:1px solid #333}
 .bar a{flex:1;display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;font-family:Arial;font-size:14px}
 .bar a.mid{background:#c9a24b;color:#000;font-weight:bold}
@@ -37,11 +43,12 @@ h2{font-size:38px;font-weight:normal;text-align:center;margin:12px 0 28px}
 <img class="on" src="https://images.unsplash.com/photo-1519741497674-611481863552?w=1200">
 <img src="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=1200">
 <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=1200">
+<img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=1200">
 <div class="shade"></div>
-<div class="top"><div class="logo">ATM <b>STUDIO</b></div><a class="call" href="#book">Book now</a></div>
+<div class="top"><div class="logo">ATM <b>STUDIO</b></div><a class="call" href="#packages">Book now</a></div>
 <div class="words"><p>ACCRA, GHANA</p><h1>Your moment,<br>beautifully kept.</h1>
 <span>Weddings, birthdays, graduation and studio portraits.</span><br>
-<a class="btn" href="#book">Book a session</a></div>
+<a class="btn" href="#packages">Book a session</a></div>
 </header>
 
 <section id="gallery">
@@ -50,23 +57,45 @@ h2{font-size:38px;font-weight:normal;text-align:center;margin:12px 0 28px}
 <div class="grid" id="grid"></div>
 </section>
 
-<nav class="bar"><a href="#gallery">☰ Menu</a><a class="mid" href="#book">Book a session</a><a href="#">Ask</a></nav>
+<section id="packages">
+<p class="kick">PRICING</p><h2>Choose your package</h2>
+<div class="pack"><h3>Basic Shoot</h3><div class="price">GH₵300</div>
+<ul><li>30 minutes</li><li>1 outfit</li><li>10 edited photos</li><li>Online delivery</li></ul>
+<a href="#book">Book Basic</a></div>
+<div class="pack hot"><h3>Premium Shoot ⭐</h3><div class="price">GH₵600</div>
+<ul><li>1 hour</li><li>2 outfits</li><li>25 edited photos</li><li>Priority delivery</li></ul>
+<a href="#book">Book Premium</a></div>
+<div class="pack"><h3>Birthday Shoot</h3><div class="price">GH₵800</div>
+<ul><li>1 hour 30 minutes</li><li>3 outfits</li><li>35 edited photos</li><li>Birthday props</li></ul>
+<a href="#book">Book Birthday</a></div>
+<div class="pack"><h3>Graduation Shoot</h3><div class="price">GH₵500</div>
+<ul><li>45 minutes</li><li>2 outfits</li><li>20 edited photos</li><li>Gown portraits</li></ul>
+<a href="#book">Book Graduation</a></div>
+</section>
+
+<nav class="bar"><a href="#gallery">☰ Menu</a><a class="mid" href="#packages">Book a session</a><a href="#">Ask</a></nav>
 <script>
 var pics=document.querySelectorAll(".hero img"),i=0;
 setInterval(function(){pics[i].classList.remove("on");i=(i+1)%pics.length;pics[i].classList.add("on");},4000);
-
 var PHOTOS=[
 ["Weddings","1519741497674-611481863552"],["Studio","1529626455594-4ff0802cfb7e"],
-["Birthday","1530103862676-de8c9debad1d"],["Graduation","1523050854058-8df90110c9f1"],
+["Birthday","1530103862676-de8c9debad1d"],["Graduation","1571260899304-425eee4c7efc"],
 ["Studio","1524504388940-b1c1722653e1"],["Weddings","1511285560929-80b456fea0bc"],
 ["Maternity","1555252333-9f8e92e65df9"],["Outdoor","1506794778202-cad84cf45f1d"],
-["Birthday","1464349153735-7db50ed83c84"],["Graduation","1541339907198-e08756dedf3f"]
+["Birthday","1464349153735-7db50ed83c84"],["Graduation","1541339907198-e08756dedf3f"],
+["Weddings","1583939003579-730e3918a45a"],["Studio","1531746020798-e6953c6e8e04"],
+["Outdoor","1494790108377-be9c29b29330"],["Birthday","1513151233558-d860c5398176"],
+["Maternity","1493894473891-10fc1e5dbd22"],["Studio","1508214751196-bcfd4ca60f91"],
+["Weddings","1606216799360-4e2a8f9f5b6a"],["Graduation","1627556704290-2b1f5853ff78"],
+["Outdoor","1507003211169-0a1dd7228f2d"],["Birthday","1527529482837-4698179dc6ce"],
+["Studio","1488426862026-3ee34a7d66df"],["Maternity","1519689680058-324335c77eba"],
+["Weddings","1465495976277-4387d4b0b4c6"],["Outdoor","1534528741775-53994a69daeb"]
 ];
 var cats=["All","Weddings","Birthday","Graduation","Maternity","Studio","Outdoor"];
 var catsBox=document.getElementById("cats"),grid=document.getElementById("grid");
 PHOTOS.forEach(function(p){
 var f=document.createElement("figure");f.dataset.cat=p[0];
-f.innerHTML="<img src='https://images.unsplash.com/photo-"+p[1]+"?w=700'><figcaption>"+p[0]+"</figcaption>";
+f.innerHTML="<img loading='lazy' src='https://images.unsplash.com/photo-"+p[1]+"?w=700'><figcaption>"+p[0]+"</figcaption>";
 grid.appendChild(f);
 });
 cats.forEach(function(c,n){
