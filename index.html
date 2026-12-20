@@ -115,7 +115,7 @@ footer a{color:var(--accent);font-family:Arial;text-decoration:none;margin:0 10p
 <button class="confirm" id="confirmBtn" onclick="confirmBooking()">Confirm Booking</button>
 <div class="msg" id="msg"></div>
 <h2 style="margin-top:56px;font-size:30px">Cancel my booking</h2>
-<label>Booking code</label><input id="cancelCode" placeholder="e.g. ATM-4821">
+<label>Booking code</label><input id="cancelCode" placeholder="e.g. ATM-A7K9P2">
 <label>Phone used</label><input id="cancelPhone" type="tel">
 <button class="ghost" onclick="cancelBooking()">Cancel Booking</button>
 <div class="msg" id="cancelMsg"></div></section>
@@ -249,7 +249,8 @@ var p=r.split("|");
 return "<details><summary>"+(p[0]||"").trim()+"</summary><p>"+
 (p[1]||"").trim()+"</p></details>";
 }).join("");
-$("date").min=new Date().toISOString().split("T")[0];
+var now=new Date();
+$("date").min=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
 calc();loadTimes();
 }
 function sendMail(b,subject,arr){
@@ -274,6 +275,11 @@ return total;
 }
 function pickPack(n){$("package").selectedIndex=n;calc();}
 var selectedTime="";
+function isPast(date,time){
+var p=date.split("-"),t=time.split(":");
+var when=new Date(Number(p[0]),Number(p[1])-1,Number(p[2]),Number(t[0]),Number(t[1]||0));
+return when<=new Date();
+}
 async function loadTimes(){
 selectedTime="";$("times").innerHTML="";
 var booked=[];
@@ -287,7 +293,7 @@ if(d.data().status!=="Cancelled")booked.push(d.data().time);});
 }
 lines(S.times).forEach(function(t){
 var b=document.createElement("button");b.textContent=t;
-b.disabled=!$("date").value||booked.indexOf(t)>-1;
+b.disabled=!$("date").value||booked.indexOf(t)>-1||isPast($("date").value,t);
 b.onclick=function(){
 selectedTime=t;
 $("times").querySelectorAll("button")
@@ -307,6 +313,9 @@ if(!/^0\d{9}$/.test(phone)){
 msg.textContent="Enter a valid 10-digit phone number.";return;}
 if(!$("date").value){msg.textContent="Please choose a date.";return;}
 if(!selectedTime){msg.textContent="Please choose a time.";return;}
+if(isPast($("date").value,selectedTime)){
+msg.textContent="That time has already passed. Please choose another time.";
+loadTimes();return;}
 var pkg=$("package"),
 pname=pkg.options[pkg.selectedIndex].dataset.name;
 var extras=[];
@@ -332,56 +341,85 @@ status:"Pending",createdAt:new Date().toISOString()};
 $("confirmBtn").disabled=true;
 msg.textContent="Saving your booking...";
 try{
-var slot=await db.collection("slots").doc(date+"_"+time).get();
-if(slot.exists&&slot.data().status!=="Cancelled"){
-msg.textContent="Sorry, that time is already booked.";
-loadTimes();$("confirmBtn").disabled=false;return;
-}
-await db.collection("slots").doc(date+"_"+time)
-.set({date:date,time:time,code:code,status:"Booked"});
-await db.collection("bookings").doc(code).set(booking);
-sendMail(booking,"Booking Received - "+code+" | "+S.bizName,[
-"Hello "+name+",","","Your booking was received.",
-"Code: "+code,"Package: "+pname,
-"Date: "+date+" at "+time,
-"Total: "+money(total),
-"Deposit: "+money(deposit)+" to MoMo "+S.momo
-]);
-msg.innerHTML="<b>✅ Booking received!</b><br>Code: <b>"+code+
-"</b><br>"+pname+"<br>"+date+" at "+time+
-"<br>Check your email. Pay deposit <b>"+money(deposit)+
-"</b> to MoMo <b>"+S.momo+"</b> 👇<br><br>"+
-"<a style='color:#25D366' target='_blank' href='https://wa.me/"+
-S.whatsapp+"?text="+encodeURIComponent(
-"Hello "+S.bizName+", I just booked. Code: "+code+
-", "+pname+", "+date+" "+time)+
-"'>Send booking on WhatsApp</a>";
+var old=await db.collection("slots")
+.where("date","==",date).where("time","==",time).get();
+var taken=false;
+old.forEach(function(d){
+if(d.data().status!=="Cancelled")taken=true;});
+if(taken)throw new Error("TAKEN");
+var slotId=date+"_"+time.replace(":","");
+await db.runTransaction(async function(tx){
+var slotRef=db.collection("slots").doc(slotId);
+var bookRef=db.collection("bookings").doc(code);
+var slot=await tx.get(slotRef);
+if(slot.exists&&slot.data().status!=="Cancelled")
+throw new Error("TAKEN");
+var book=await tx.get(bookRef);
+if(book.exists)throw new Error("CODE");
+tx.set(bookRef,booking);
+tx.set(slotRef,{date:date,time:time,status:"Pending",
+code:code,name:name,phone:phone,
+createdAt:new Date().toISOString()});
+});
+msg.innerHTML="✅ <b>Booking received!</b><br>"+
+"Booking code: <b>"+code+"</b><br>"+
+"Package: "+pname+"<br>Date: "+date+"<br>Time: "+time+"<br>"+
+"Total: "+money(total)+"<br>"+
+"Deposit to pay now: <b>"+money(deposit)+"</b><br>"+
+"Pay deposit to MoMo: <b>"+S.momo+"</b><br>"+
+"Please screenshot this and send it to us on WhatsApp to confirm.";
+sendMail(booking,"Booking received - "+code,[
+"Hello "+name+",","Your booking has been received.",
+"Booking code: <b>"+code+"</b>","Package: "+pname,
+"Date: "+date,"Time: "+time,"Total: "+money(total),
+"Deposit to pay now: "+money(deposit),
+"Pay deposit to MoMo: "+S.momo]);
 loadTimes();
-}catch(e){msg.textContent="Error saving: "+e.message;}
+}catch(e){
+console.log(e);
+if(e.message==="TAKEN"){
+msg.textContent="Sorry, that time was just taken. Please choose another time.";
+loadTimes();
+}else{
+msg.textContent="Something went wrong. Please check your internet and try again.";
+}
+}
 $("confirmBtn").disabled=false;
 }
 async function cancelBooking(){
-var msg=$("cancelMsg");
-msg.style.display="block";msg.textContent="Checking...";
+var msg=$("cancelMsg");msg.style.display="block";
 var code=$("cancelCode").value.trim().toUpperCase(),
 phone=$("cancelPhone").value.trim();
+if(!code||!phone){
+msg.textContent="Enter your booking code and phone number.";return;}
+msg.textContent="Cancelling...";
 try{
-var d=await db.collection("bookings").doc(code).get();
-if(!d.exists||d.data().phone!==phone||
-d.data().status==="Cancelled"){
-msg.textContent="Booking not found. Check code and phone.";
-return;
-}
-var b=d.data();
-await d.ref.update({status:"Cancelled"});
-await db.collection("slots").doc(b.date+"_"+b.time)
-.update({status:"Cancelled"});
-msg.textContent="Booking "+code+" cancelled. Time is now free.";
+var ref=db.collection("bookings").doc(code);
+var doc=await ref.get();
+if(!doc.exists){msg.textContent="Booking code not found.";return;}
+var b=doc.data();
+if(b.phone!==phone){
+msg.textContent="Phone number does not match this booking.";return;}
+if(b.status==="Cancelled"){
+msg.textContent="This booking is already cancelled.";return;}
+await ref.update({status:"Cancelled",
+cancelledAt:new Date().toISOString()});
+var snap=await db.collection("slots")
+.where("code","==",code).get();
+var jobs=[];
+snap.forEach(function(d){
+jobs.push(d.ref.update({status:"Cancelled"}));});
+await Promise.all(jobs);
+msg.textContent="✅ Booking "+code+" has been cancelled.";
+sendMail(b,"Booking cancelled - "+code,[
+"Hello "+b.name+",","Your booking "+code+" has been cancelled.",
+"Package: "+(b.packageName||b.package||""),
+"Date: "+b.date,"Time: "+b.time]);
 loadTimes();
-}catch(e){msg.textContent="Error: "+e.message;}
+}catch(e){
+console.log(e);
+msg.textContent="Something went wrong. Please try again.";
+}
 }
 init();
-if("serviceWorker" in navigator){
-navigator.serviceWorker.register("sw.js");}
-</script>
-</body></html>
+</script></body></html>
