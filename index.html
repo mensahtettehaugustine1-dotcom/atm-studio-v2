@@ -3,6 +3,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ATM Studio | Photography in Accra</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;font-family:Georgia,serif}
 body{background:#000;color:#fff;padding-bottom:64px}
@@ -44,9 +47,11 @@ input,select{width:100%;padding:15px;border-radius:12px;border:1px solid #333;ba
 .times{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
 .times button{padding:13px 4px;border-radius:11px;border:1px solid #333;background:#161616;color:#fff;font-family:Arial;font-weight:bold}
 .times button.on{background:#c9a24b;color:#000}
+.times button:disabled{opacity:.3;text-decoration:line-through}
 .summary{background:#fff;color:#111;border-radius:14px;padding:18px;margin-top:22px;font-family:Arial;line-height:2}
 .summary div{display:flex;justify-content:space-between}
 .confirm{width:100%;padding:17px;margin-top:16px;border:0;border-radius:40px;background:#c9a24b;color:#000;font-family:Arial;font-weight:bold;font-size:17px}
+.ghost{width:100%;padding:15px;margin-top:14px;border-radius:40px;background:transparent;color:#fff;border:1px solid #555;font-family:Arial;font-weight:bold}
 .msg{display:none;margin-top:16px;padding:16px;border-radius:14px;font-family:Arial;line-height:1.7;background:#10251a;border:1px solid #35d07f}
 footer{padding:44px 20px;text-align:center;border-top:1px solid #222}
 footer p{font-family:Arial;color:#aaa;margin:14px 0 22px;line-height:1.7}
@@ -99,24 +104,31 @@ footer a{color:#c9a24b;font-family:Arial;text-decoration:none;margin:0 10px}
 <label>Email for confirmation</label><input id="email" type="email" placeholder="e.g. ama@gmail.com">
 <label>Package</label>
 <select id="package" onchange="calc()">
-<option value="300">Basic Shoot - GH₵300</option>
-<option value="600">Premium Shoot - GH₵600</option>
-<option value="800">Birthday Shoot - GH₵800</option>
-<option value="500">Graduation Shoot - GH₵500</option>
+<option value="300" data-name="Basic Shoot">Basic Shoot - GH₵300</option>
+<option value="600" data-name="Premium Shoot">Premium Shoot - GH₵600</option>
+<option value="800" data-name="Birthday Shoot">Birthday Shoot - GH₵800</option>
+<option value="500" data-name="Graduation Shoot">Graduation Shoot - GH₵500</option>
 </select>
 <label>Add-ons</label>
-<div class="addon"><span>Extra outfit - GH₵100</span><input class="extra" type="checkbox" value="100" onchange="calc()"></div>
-<div class="addon"><span>Professional makeup - GH₵150</span><input class="extra" type="checkbox" value="150" onchange="calc()"></div>
-<div class="addon"><span>10 extra edited photos - GH₵120</span><input class="extra" type="checkbox" value="120" onchange="calc()"></div>
-<label>Date</label><input id="date" type="date">
+<div class="addon"><span>Extra outfit - GH₵100</span><input class="extra" type="checkbox" value="100" data-name="Extra Outfit" onchange="calc()"></div>
+<div class="addon"><span>Professional makeup - GH₵150</span><input class="extra" type="checkbox" value="150" data-name="Makeup" onchange="calc()"></div>
+<div class="addon"><span>10 extra edited photos - GH₵120</span><input class="extra" type="checkbox" value="120" data-name="Extra Photos" onchange="calc()"></div>
+<label>Date</label><input id="date" type="date" onchange="loadTimes()">
 <label>Time</label><div class="times" id="times"></div>
 <div class="summary">
 <div><span>Total</span><b id="total"></b></div>
 <div><span>Deposit now (50%)</span><b id="deposit"></b></div>
 <div><span>Balance on shoot day</span><span id="balance"></span></div>
+<div><span>Pay deposit to MoMo</span><b>0550821570</b></div>
 </div>
-<button class="confirm" onclick="confirmBooking()">Confirm Booking</button>
+<button class="confirm" id="confirmBtn" onclick="confirmBooking()">Confirm Booking</button>
 <div class="msg" id="msg"></div>
+
+<h2 style="margin-top:56px;font-size:30px">Cancel my booking</h2>
+<label>Booking code</label><input id="cancelCode" placeholder="e.g. BK-4821">
+<label>Phone used</label><input id="cancelPhone" type="tel" placeholder="e.g. 0541234567">
+<button class="ghost" onclick="cancelBooking()">Cancel Booking</button>
+<div class="msg" id="cancelMsg"></div>
 </section>
 
 <footer>
@@ -130,6 +142,26 @@ footer a{color:#c9a24b;font-family:Arial;text-decoration:none;margin:0 10px}
 
 <nav class="bar"><a href="#gallery">☰ Menu</a><a class="mid" href="#book">Book a session</a><a href="https://wa.me/233550821570" target="_blank">Ask</a></nav>
 <script>
+firebase.initializeApp({
+apiKey:"AIzaSyAkjdEsWqUsxbgqaY65Iedrs6ZIQM_8SP4",
+authDomain:"atm-studio-82790.firebaseapp.com",
+projectId:"atm-studio-82790",
+storageBucket:"atm-studio-82790.firebasestorage.app",
+messagingSenderId:"527935286006",
+appId:"1:527935286006:web:27222f46d00835b4bd5ad7",
+measurementId:"G-Y8P36CLLYV"
+});
+var db=firebase.firestore();
+var S={};
+async function loadSettings(){try{var d=await db.collection("settings").doc("site").get();if(d.exists){var x=d.data();Object.keys(x).forEach(function(k){if(x[k]!=="")S[k]=x[k];});}}catch(e){}}
+loadSettings();
+function sendMail(b,subject,rows){
+if(!b||!b.email||!window.emailjs)return;
+try{
+emailjs.init({publicKey:S.emailPublicKey});
+emailjs.send(S.emailServiceId,S.emailTemplateId,{to_email:b.email,subject:subject,message:"<div style='font:16px/1.7 Arial'>"+rows.join("<br>")+"</div>"}).catch(function(e){console.log("Email error",e);});
+}catch(e){console.log("Email error",e);}
+}
 var pics=document.querySelectorAll(".hero img"),i=0;
 setInterval(function(){pics[i].classList.remove("on");i=(i+1)%pics.length;pics[i].classList.add("on");},4000);
 var PHOTOS=[
@@ -174,8 +206,19 @@ return total;
 }
 function pickPack(n){$("package").selectedIndex=n;calc();}
 var selectedTime="";
-["9:00 AM","11:00 AM","1:00 PM","3:00 PM","5:00 PM","7:00 PM"].forEach(function(t){
+var TIMES=["9:00 AM","11:00 AM","1:00 PM","3:00 PM","5:00 PM","7:00 PM"];
+async function loadTimes(){
+selectedTime="";$("times").innerHTML="";
+var booked=[];
+if($("date").value){
+try{
+var snap=await db.collection("bookings").where("date","==",$("date").value).get();
+snap.forEach(function(d){var b=d.data();if(b.status!=="Cancelled")booked.push(b.time);});
+}catch(e){console.log(e);}
+}
+TIMES.forEach(function(t){
 var b=document.createElement("button");b.textContent=t;
+b.disabled=!$("date").value||booked.indexOf(t)>-1;
 b.onclick=function(){
 selectedTime=t;
 $("times").querySelectorAll("button").forEach(function(x){x.classList.remove("on");});
@@ -183,16 +226,63 @@ b.classList.add("on");
 };
 $("times").appendChild(b);
 });
-function confirmBooking(){
+}
+async function confirmBooking(){
 var msg=$("msg");msg.style.display="block";
-if($("name").value.trim().length<3){msg.textContent="Please enter your full name.";return;}
-if(!/^0\d{9}$/.test($("phone").value.trim())){msg.textContent="Enter a valid 10-digit phone number.";return;}
+var name=$("name").value.trim(),phone=$("phone").value.trim(),email=$("email").value.trim();
+if(name.length<3){msg.textContent="Please enter your full name.";return;}
+if(!/^0\d{9}$/.test(phone)){msg.textContent="Enter a valid 10-digit phone number.";return;}
 if(!$("date").value){msg.textContent="Please choose a date.";return;}
 if(!selectedTime){msg.textContent="Please choose a time.";return;}
-var code="BK-"+Math.floor(1000+Math.random()*9000);
-msg.innerHTML="<b>Booking received!</b><br>Code: <b>"+code+"</b><br>"+$("date").value+" at "+selectedTime+"<br>Deposit: <b>"+$("deposit").textContent+"</b><br><br><a style='color:#25D366' href='https://wa.me/233550821570?text="+encodeURIComponent("Hello ATM Studio, I just booked. Code: "+code)+"' target='_blank'>Send booking on WhatsApp</a>";
+var sel=$("package").options[$("package").selectedIndex];
+var extras=[];
+document.querySelectorAll(".extra").forEach(function(e){if(e.checked)extras.push(e.dataset.name);});
+var total=calc();
+var b={
+code:"BK-"+Math.floor(1000+Math.random()*9000),
+name:name,phone:phone,email:email,
+package:sel.dataset.name,packageName:sel.dataset.name,
+extras:extras,addons:extras,
+date:$("date").value,time:selectedTime,
+total:total,deposit:total/2,balance:total/2,
+status:"Pending",createdAt:new Date().toISOString()
+};
+$("confirmBtn").disabled=true;msg.textContent="Saving your booking...";
+try{
+var snap=await db.collection("bookings").where("date","==",b.date).where("time","==",b.time).get();
+var taken=false;
+snap.forEach(function(d){if(d.data().status!=="Cancelled")taken=true;});
+if(taken){msg.textContent="That time was just booked. Choose another.";loadTimes();return;}
+await db.collection("bookings").add(b);
+sendMail(b,"ATM Studio booking confirmed "+b.code,[
+"Hello "+b.name+",","Your ATM Studio booking is confirmed.",
+"Code: "+b.code,"Package: "+b.packageName,
+"Date: "+b.date+" at "+b.time,
+"Total: "+money(b.total),"Deposit: "+money(b.deposit)+" to MoMo 0550821570",
+"Balance: "+money(b.balance)
+]);
+msg.innerHTML="<b>Booking confirmed!</b><br>Code: <b>"+b.code+"</b><br>"+b.packageName+"<br>"+b.date+" at "+b.time+"<br>Pay deposit <b>"+money(b.deposit)+"</b> to MoMo <b>0550821570</b><br><br><a style='color:#25D366' target='_blank' href='https://wa.me/233550821570?text="+encodeURIComponent("Hello ATM Studio, I just booked. Code: "+b.code+", "+b.packageName+", "+b.date+" "+b.time)+"'>Send booking on WhatsApp</a>";
+loadTimes();
+}catch(e){msg.textContent="Error saving: "+e.message;}
+$("confirmBtn").disabled=false;
+}
+async function cancelBooking(){
+var msg=$("cancelMsg");msg.style.display="block";msg.textContent="Checking...";
+var code=$("cancelCode").value.trim().toUpperCase(),phone=$("cancelPhone").value.trim();
+try{
+var snap=await db.collection("bookings").where("code","==",code).get();
+var done=false;
+for(var j=0;j<snap.docs.length;j++){
+var d=snap.docs[j];
+if(d.data().phone===phone&&d.data().status!=="Cancelled"){
+await d.ref.update({status:"Cancelled"});done=true;
+}
+}
+msg.textContent=done?"Booking "+code+" cancelled. The time is now free.":"Booking not found. Check code and phone.";
+if(done)loadTimes();
+}catch(e){msg.textContent="Error: "+e.message;}
 }
 $("date").min=new Date().toISOString().split("T")[0];
-calc();
+calc();loadTimes();
 </script>
 </body></html>
