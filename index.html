@@ -35,6 +35,17 @@ h2{font-size:38px;font-weight:normal;text-align:center;margin:12px 0 28px}
 .price{color:#c9a24b;font-size:34px;margin:10px 0}
 .pack ul{font-family:Arial;color:#ccc;line-height:2;padding-left:18px}
 .pack a{display:block;text-align:center;margin-top:18px;background:#c9a24b;color:#000;text-decoration:none;padding:15px;border-radius:40px;font-family:Arial;font-weight:bold}
+label{display:block;font-family:Arial;font-weight:bold;margin:18px 0 7px}
+input,select{width:100%;padding:15px;border-radius:12px;border:1px solid #333;background:#161616;color:#fff;font-family:Arial;font-size:16px}
+.addon{display:flex;justify-content:space-between;align-items:center;background:#161616;padding:15px;border-radius:12px;margin:9px 0;font-family:Arial}
+.addon input{width:22px;height:22px;accent-color:#c9a24b}
+.times{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.times button{padding:13px 4px;border-radius:11px;border:1px solid #333;background:#161616;color:#fff;font-family:Arial;font-weight:bold}
+.times button.on{background:#c9a24b;color:#000}
+.summary{background:#fff;color:#111;border-radius:14px;padding:18px;margin-top:22px;font-family:Arial;line-height:2}
+.summary div{display:flex;justify-content:space-between}
+.confirm{width:100%;padding:17px;margin-top:16px;border:0;border-radius:40px;background:#c9a24b;color:#000;font-family:Arial;font-weight:bold;font-size:17px}
+.msg{display:none;margin-top:16px;padding:16px;border-radius:14px;font-family:Arial;line-height:1.7;background:#10251a;border:1px solid #35d07f}
 .bar{position:fixed;left:0;right:0;bottom:0;height:64px;background:#111;display:flex;z-index:5;border-top:1px solid #333}
 .bar a{flex:1;display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;font-family:Arial;font-size:14px}
 .bar a.mid{background:#c9a24b;color:#000;font-weight:bold}
@@ -45,35 +56,61 @@ h2{font-size:38px;font-weight:normal;text-align:center;margin:12px 0 28px}
 <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=1200">
 <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=1200">
 <div class="shade"></div>
-<div class="top"><div class="logo">ATM <b>STUDIO</b></div><a class="call" href="#packages">Book now</a></div>
+<div class="top"><div class="logo">ATM <b>STUDIO</b></div><a class="call" href="#book">Book now</a></div>
 <div class="words"><p>ACCRA, GHANA</p><h1>Your moment,<br>beautifully kept.</h1>
 <span>Weddings, birthdays, graduation and studio portraits.</span><br>
-<a class="btn" href="#packages">Book a session</a></div>
+<a class="btn" href="#book">Book a session</a></div>
 </header>
 
 <section id="gallery">
 <p class="kick">PORTFOLIO</p><h2>Recent work</h2>
-<div class="cats" id="cats"></div>
-<div class="grid" id="grid"></div>
+<div class="cats" id="cats"></div><div class="grid" id="grid"></div>
 </section>
 
 <section id="packages">
 <p class="kick">PRICING</p><h2>Choose your package</h2>
 <div class="pack"><h3>Basic Shoot</h3><div class="price">GH₵300</div>
 <ul><li>30 minutes</li><li>1 outfit</li><li>10 edited photos</li><li>Online delivery</li></ul>
-<a href="#book">Book Basic</a></div>
+<a href="#book" onclick="pickPack(0)">Book Basic</a></div>
 <div class="pack hot"><h3>Premium Shoot ⭐</h3><div class="price">GH₵600</div>
 <ul><li>1 hour</li><li>2 outfits</li><li>25 edited photos</li><li>Priority delivery</li></ul>
-<a href="#book">Book Premium</a></div>
+<a href="#book" onclick="pickPack(1)">Book Premium</a></div>
 <div class="pack"><h3>Birthday Shoot</h3><div class="price">GH₵800</div>
 <ul><li>1 hour 30 minutes</li><li>3 outfits</li><li>35 edited photos</li><li>Birthday props</li></ul>
-<a href="#book">Book Birthday</a></div>
+<a href="#book" onclick="pickPack(2)">Book Birthday</a></div>
 <div class="pack"><h3>Graduation Shoot</h3><div class="price">GH₵500</div>
 <ul><li>45 minutes</li><li>2 outfits</li><li>20 edited photos</li><li>Gown portraits</li></ul>
-<a href="#book">Book Graduation</a></div>
+<a href="#book" onclick="pickPack(3)">Book Graduation</a></div>
 </section>
 
-<nav class="bar"><a href="#gallery">☰ Menu</a><a class="mid" href="#packages">Book a session</a><a href="#">Ask</a></nav>
+<section id="book">
+<p class="kick">BOOKING</p><h2>Book a session</h2>
+<label>Full name</label><input id="name" placeholder="e.g. Ama Serwaa">
+<label>Phone / WhatsApp</label><input id="phone" type="tel" placeholder="e.g. 0541234567">
+<label>Email for confirmation</label><input id="email" type="email" placeholder="e.g. ama@gmail.com">
+<label>Package</label>
+<select id="package" onchange="calc()">
+<option value="300">Basic Shoot - GH₵300</option>
+<option value="600">Premium Shoot - GH₵600</option>
+<option value="800">Birthday Shoot - GH₵800</option>
+<option value="500">Graduation Shoot - GH₵500</option>
+</select>
+<label>Add-ons</label>
+<div class="addon"><span>Extra outfit - GH₵100</span><input class="extra" type="checkbox" value="100" onchange="calc()"></div>
+<div class="addon"><span>Professional makeup - GH₵150</span><input class="extra" type="checkbox" value="150" onchange="calc()"></div>
+<div class="addon"><span>10 extra edited photos - GH₵120</span><input class="extra" type="checkbox" value="120" onchange="calc()"></div>
+<label>Date</label><input id="date" type="date">
+<label>Time</label><div class="times" id="times"></div>
+<div class="summary">
+<div><span>Total</span><b id="total"></b></div>
+<div><span>Deposit now (50%)</span><b id="deposit"></b></div>
+<div><span>Balance on shoot day</span><span id="balance"></span></div>
+</div>
+<button class="confirm" onclick="confirmBooking()">Confirm Booking</button>
+<div class="msg" id="msg"></div>
+</section>
+
+<nav class="bar"><a href="#gallery">☰ Menu</a><a class="mid" href="#book">Book a session</a><a href="#">Ask</a></nav>
 <script>
 var pics=document.querySelectorAll(".hero img"),i=0;
 setInterval(function(){pics[i].classList.remove("on");i=(i+1)%pics.length;pics[i].classList.add("on");},4000);
@@ -103,11 +140,41 @@ var b=document.createElement("button");b.textContent=c;if(n===0)b.className="on"
 b.onclick=function(){
 catsBox.querySelectorAll("button").forEach(function(x){x.classList.remove("on");});
 b.classList.add("on");
-grid.querySelectorAll("figure").forEach(function(f){
-f.classList.toggle("hide",c!=="All"&&f.dataset.cat!==c);
-});
+grid.querySelectorAll("figure").forEach(function(f){f.classList.toggle("hide",c!=="All"&&f.dataset.cat!==c);});
 };
 catsBox.appendChild(b);
 });
+function $(id){return document.getElementById(id);}
+function money(n){return "GH₵"+n;}
+function calc(){
+var total=Number($("package").value);
+document.querySelectorAll(".extra").forEach(function(e){if(e.checked)total+=Number(e.value);});
+$("total").textContent=money(total);
+$("deposit").textContent=money(total/2);
+$("balance").textContent=money(total/2);
+return total;
+}
+function pickPack(n){$("package").selectedIndex=n;calc();}
+var selectedTime="";
+["9:00 AM","11:00 AM","1:00 PM","3:00 PM","5:00 PM","7:00 PM"].forEach(function(t){
+var b=document.createElement("button");b.textContent=t;
+b.onclick=function(){
+selectedTime=t;
+$("times").querySelectorAll("button").forEach(function(x){x.classList.remove("on");});
+b.classList.add("on");
+};
+$("times").appendChild(b);
+});
+function confirmBooking(){
+var msg=$("msg");msg.style.display="block";
+if($("name").value.trim().length<3){msg.textContent="Please enter your full name.";return;}
+if(!/^0\d{9}$/.test($("phone").value.trim())){msg.textContent="Enter a valid 10-digit phone number.";return;}
+if(!$("date").value){msg.textContent="Please choose a date.";return;}
+if(!selectedTime){msg.textContent="Please choose a time.";return;}
+var code="BK-"+Math.floor(1000+Math.random()*9000);
+msg.innerHTML="<b>Booking received!</b><br>Code: <b>"+code+"</b><br>"+$("date").value+" at "+selectedTime+"<br>Deposit: <b>"+$("deposit").textContent+"</b>";
+}
+$("date").min=new Date().toISOString().split("T")[0];
+calc();
 </script>
 </body></html>
