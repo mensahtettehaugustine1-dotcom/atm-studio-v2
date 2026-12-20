@@ -314,7 +314,16 @@ document.querySelectorAll(".extra").forEach(function(e){
 if(e.checked)extras.push(e.dataset.name);});
 var total=calc(),
 deposit=Math.round(total*Number(S.depositPercent)/100);
-var code="ATM-"+Math.floor(1000+Math.random()*9000);
+var code="";
+for(var attempt=0;attempt<10;attempt++){
+var chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+code="ATM-";
+for(var i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];
+try{
+var existing=await db.collection("bookings").doc(code).get();
+if(!existing.exists)break;
+}catch(e){break;}
+}
 var date=$("date").value,time=selectedTime;
 var booking={code:code,name:name,phone:phone,email:email,
 package:pname,packageName:pname,extras:extras,
