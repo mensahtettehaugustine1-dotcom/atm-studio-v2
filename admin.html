@@ -2,117 +2,100 @@
 <html lang="en"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Studio Admin</title>
+<title>Admin | ATM Photography</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <style>
-*{box-sizing:border-box;margin:0;font-family:Arial,sans-serif}
-body{background:#000;color:#fff;padding:22px 18px 50px}
-.logo{font-family:Georgia,serif;font-size:28px;letter-spacing:3px;text-align:center}
-.logo b{color:#c9a24b}
-.sub{text-align:center;color:#aaa;margin:8px 0 22px}
-.tabs{display:flex;gap:8px;margin-bottom:16px}
-.tabs button{flex:1;padding:14px;border-radius:40px;border:1px solid #444;background:#141414;color:#fff;font-weight:bold}
-.tabs button.on{background:#c9a24b;color:#000;border-color:#c9a24b}
-.card{background:#141414;border:1px solid #2b2b2b;border-radius:18px;padding:22px;margin-bottom:16px}
-h3{color:#c9a24b;margin:8px 0 4px;font-size:19px}
-label{display:block;font-weight:bold;margin:16px 0 7px}
-.hint{color:#888;font-size:13px;line-height:1.6;margin-top:5px}
-input,select,textarea{width:100%;padding:15px;border-radius:12px;border:1px solid #333;background:#1c1c1c;color:#fff;font-size:16px}
-textarea{min-height:110px;line-height:1.6;font-size:14px}
-.btn{width:100%;padding:16px;margin-top:18px;border:0;border-radius:40px;background:#c9a24b;color:#000;font-weight:bold;font-size:16px}
-.ghost{width:100%;padding:14px;margin-top:12px;border-radius:40px;background:transparent;color:#fff;border:1px solid #555;font-weight:bold}
-.msg{display:none;margin-top:14px;padding:14px;border-radius:12px;line-height:1.6;background:#10251a;border:1px solid #35d07f}
-.err{background:#2a1212;border-color:#ff5c5c}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
-.stat{background:#141414;border:1px solid #2b2b2b;border-radius:16px;padding:18px;text-align:center;color:#aaa}
-.stat strong{display:block;font-size:26px;color:#c9a24b;margin-bottom:4px}
-.booking{background:#141414;border:1px solid #2b2b2b;border-radius:16px;padding:18px;margin-bottom:12px;line-height:1.8}
-.booking b{color:#c9a24b}
-.badge{float:right;padding:4px 11px;border-radius:20px;background:#333;font-size:12px}
-.small{padding:10px 14px;border:0;border-radius:30px;margin:10px 6px 0 0;font-weight:bold}
-.done{background:#35d07f}.cancel{background:#ff5c5c}.pending{background:#c9a24b}.del{background:#333;color:#fff}
-.wa{display:inline-block;padding:10px 14px;border-radius:30px;margin-top:10px;background:#25D366;color:#000;text-decoration:none;font-weight:bold}
-.hide{display:none}.empty{text-align:center;color:#888;padding:26px}
+*{box-sizing:border-box;margin:0;font-family:Arial}
+body{background:#0a0a0a;color:#fff;padding:20px}
+h1{font-family:Georgia;font-weight:normal;font-size:34px;margin:14px 0}
+h2{font-family:Georgia;font-weight:normal;font-size:26px;margin:34px 0 14px}
+label{display:block;font-weight:bold;margin:16px 0 6px}
+input,textarea,select{width:100%;padding:14px;border-radius:12px;border:1px solid #333;background:#161616;color:#fff;font-size:15px}
+textarea{line-height:1.6}
+button{padding:14px 20px;border:0;border-radius:40px;background:#c9a24b;color:#000;font-weight:bold;font-size:15px}
+.ghost{background:transparent;color:#fff;border:1px solid #555}
+.small{padding:10px 14px;font-size:13px;margin:6px 6px 0 0}
+.red{background:#3a1414;color:#ff8a8a;border:1px solid #7a2a2a}
+.green{background:#12351f;color:#7ee2a8;border:1px solid #2a7a4a}
+.card{background:#141414;border:1px solid #2b2b2b;border-radius:16px;padding:18px;margin-bottom:14px;line-height:1.8}
+.card b{color:#c9a24b}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;background:#222;font-size:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.stat{background:#141414;border:1px solid #2b2b2b;border-radius:16px;padding:18px}
+.stat div{font-size:30px;color:#c9a24b;font-weight:bold}
+.stat span{color:#aaa;font-size:13px}
+#msg,#loginMsg{margin:14px 0;color:#7ee2a8;line-height:1.6}
+.hide{display:none}
+.top{display:flex;justify-content:space-between;align-items:center}
+a{color:#c9a24b}
 </style></head><body>
-<div class="logo" id="logo">ATM <b>STUDIO</b></div>
-<p class="sub">Admin Dashboard</p>
 
-<div class="card" id="loginBox">
-<label>Admin email</label><input id="email" type="email">
-<label>Password</label><input id="password" type="password">
-<button class="btn" onclick="login()">Login</button>
-<div class="msg err" id="loginMsg"></div>
+<div id="loginBox">
+<h1>Admin Login</h1>
+<label>Email</label><input id="loginEmail" type="email">
+<label>Password</label><input id="loginPass" type="password">
+<br><button onclick="login()">Login</button>
+<p id="loginMsg"></p>
 </div>
 
-<div id="adminBox" class="hide">
-<div class="tabs">
-<button id="tabBookings" class="on" onclick="showTab('bookings')">Bookings</button>
-<button id="tabSettings" onclick="showTab('settings')">Settings</button>
-</div>
-
-<div id="pageBookings">
+<div id="dash" class="hide">
+<div class="top"><h1>Dashboard</h1>
+<button class="ghost small" onclick="logout()">Logout</button></div>
+<p><a href="index.html" target="_blank">View website ↗</a></p>
 <div class="stats">
-<div class="stat"><strong id="statBookings">0</strong>Total bookings</div>
-<div class="stat"><strong id="statMoney">GH₵0</strong>Expected money</div>
-<div class="stat"><strong id="statToday">0</strong>Shoots today</div>
-<div class="stat"><strong id="statPending">0</strong>Pending</div>
+<div class="stat"><div id="statTotal">0</div><span>Total bookings</span></div>
+<div class="stat"><div id="statPending">0</div><span>Pending</span></div>
+<div class="stat"><div id="statConfirmed">0</div><span>Confirmed</span></div>
+<div class="stat"><div id="statMoney">GH₵0</div><span>Confirmed value</span></div>
 </div>
-<label>Search</label><input id="search" placeholder="Name, phone or code" oninput="render()">
-<label>Status</label>
-<select id="filter" onchange="render()">
-<option>All</option><option>Pending</option><option>Pending Deposit</option><option>Done</option><option>Cancelled</option>
+
+<h2>Bookings</h2>
+<input id="search" placeholder="Search name, code, phone..." oninput="renderBookings()">
+<br><br>
+<select id="filter" onchange="renderBookings()">
+<option value="All">All statuses</option>
+<option>Pending</option><option>Confirmed</option><option>Cancelled</option>
 </select>
-<div style="height:18px"></div>
-<div id="list"></div>
-</div>
+<br><br><div id="bookingList">Loading...</div>
 
-<div id="pageSettings" class="hide">
-<div class="card">
-<h3>Business</h3>
-<label>Business name</label><input id="s_bizName">
-<label>Tagline</label><input id="s_tagline">
-<label>City / location</label><input id="s_city">
-<label>Currency</label><input id="s_currency">
-<label>Deposit percent</label><input id="s_depositPercent" type="number">
-<label>Accent color</label><input id="s_accent" type="color">
-<label>Background color</label><input id="s_bg" type="color">
+<h2>Site Settings</h2>
+<label>Business name</label><input id="bizName">
+<label>Tagline</label><input id="tagline">
+<label>City</label><input id="city">
+<label>Currency</label><input id="currency">
+<label>Deposit percent</label><input id="depositPercent" type="number">
+<label>Accent color</label><input id="accent" type="color">
+<label>Background color</label><input id="bg" type="color">
+<label>Phone</label><input id="phone">
+<label>WhatsApp (233...)</label><input id="whatsapp">
+<label>MoMo number</label><input id="momo">
+<label>Instagram link</label><input id="instagram">
+<label>Facebook link</label><input id="facebook">
+<label>About text</label><textarea id="aboutText" rows="4"></textarea>
+<label>Reviews (Name | stars | text, one per line)</label>
+<textarea id="reviews" rows="4"></textarea>
+<label>FAQs (Question | Answer, one per line)</label>
+<textarea id="faqs" rows="4"></textarea>
+<label>Hero images (one link per line)</label>
+<textarea id="heroImages" rows="5"></textarea>
+<label>Gallery (Category | link, one per line)</label>
+<textarea id="galleryImages" rows="6"></textarea>
+<label>Packages (Name | price | details)</label>
+<textarea id="packages" rows="5"></textarea>
+<label>Add-ons (Name | price)</label>
+<textarea id="addons" rows="4"></textarea>
+<label>Times (one per line)</label>
+<textarea id="times" rows="4"></textarea>
+<h2>Email Settings</h2>
+<label>EmailJS Public Key</label><input id="emailPublicKey">
+<label>EmailJS Service ID</label><input id="emailServiceId">
+<label>EmailJS Template ID</label><input id="emailTemplateId">
+<br><button onclick="saveSettings()">Save Settings</button>
+<p id="msg"></p>
 </div>
-<div class="card">
-<h3>Contact</h3>
-<label>Phone number</label><input id="s_phone">
-<label>WhatsApp number (233...)</label><input id="s_whatsapp">
-<label>MoMo number</label><input id="s_momo">
-<label>Instagram link</label><input id="s_instagram">
-<label>Facebook link</label><input id="s_facebook">
-</div>
-<div class="card">
-<h3>Images</h3>
-<label>Hero images, one link per line</label><textarea id="s_heroImages"></textarea>
-<label>Gallery, Category | image link</label><textarea id="s_galleryImages" style="min-height:180px"></textarea>
-<div class="hint">Example:<br>Weddings | https://example.com/photo.jpg</div>
-</div>
-<div class="card">
-<h3>Packages and add-ons</h3>
-<label>Packages, Name | price | description</label><textarea id="s_packages" style="min-height:150px"></textarea>
-<div class="hint">Example:<br>Basic Shoot | 300 | 30 minutes, 1 outfit, 10 edited photos</div>
-<label>Add-ons, Name | price</label><textarea id="s_addons"></textarea>
-<label>Booking times, one per line</label><textarea id="s_times"></textarea>
-</div>
-<div class="card">
-<h3>Email (EmailJS)</h3>
-<label>Public key</label><input id="s_emailPublicKey">
-<label>Service ID</label><input id="s_emailServiceId">
-<label>Template ID</label><input id="s_emailTemplateId">
-<button class="btn" onclick="saveSettings()">Save Settings</button>
-<div class="msg" id="settingsMsg"></div>
-</div>
-</div>
-
-<button class="ghost" onclick="logout()">Logout</button>
-</div>
-
 <script>
 firebase.initializeApp({
 apiKey:"AIzaSyAkjdEsWqUsxbgqaY65Iedrs6ZIQM_8SP4",
@@ -122,102 +105,186 @@ storageBucket:"atm-studio-82790.firebasestorage.app",
 messagingSenderId:"527935286006",
 appId:"1:527935286006:web:27222f46d00835b4bd5ad7"
 });
-var db=firebase.firestore(),bookings=[];
-var DEFAULTS={
-bizName:"ATM Studio",tagline:"Your moment, beautifully kept.",city:"Accra, Ghana",
-currency:"GH₵",depositPercent:50,accent:"#c9a24b",bg:"#000000",
+var db=firebase.firestore(),auth=firebase.auth();
+function $(id){return document.getElementById(id);}
+var keys=["bizName","tagline","city","currency","depositPercent",
+"accent","bg","phone","whatsapp","momo","instagram","facebook",
+"aboutText","reviews","faqs","heroImages","galleryImages",
+"packages","addons","times",
+"emailPublicKey","emailServiceId","emailTemplateId"];
+var defaults={
+bizName:"ATM Photography",
+tagline:"Your moment, beautifully kept.",
+city:"Accra, Ghana",currency:"GH₵",depositPercent:50,
+accent:"#c9a24b",bg:"#000000",
 phone:"0550821570",whatsapp:"233550821570",momo:"0550821570",
-instagram:"https://instagram.com/atm_5826",facebook:"https://facebook.com/atm_5826",
+instagram:"https://instagram.com/atm_5826",
+facebook:"https://facebook.com/atm_5826",
+aboutText:"I am a photographer in Accra capturing weddings, birthdays, graduation and studio portraits. My goal is simple: make you comfortable, catch real moments, and deliver photos you will love for years.",
+reviews:"Ama S. | 5 | He made me feel so comfortable and the photos came out beautiful.\nKwame M. | 5 | Booked for graduation, delivery was fast and quality was top.\nEfua A. | 5 | My birthday shoot was amazing, I will book again.",
+faqs:"How do I book? | Choose a package, date and time above, then pay the deposit to MoMo to confirm.\nWhen do I get my photos? | Edited photos are delivered within 3 to 7 days depending on package.\nCan I reschedule? | Yes, message us on WhatsApp at least 24 hours before your shoot.",
 heroImages:"https://images.unsplash.com/photo-1519741497674-611481863552?w=1200\nhttps://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=1200\nhttps://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=1200\nhttps://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=1200",
-galleryImages:"Weddings | https://images.unsplash.com/photo-1519741497674-611481863552?w=700\nStudio | https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=700\nBirthday | https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=700\nGraduation | https://images.unsplash.com/photo-1571260899304-425eee4c7efc?w=700\nStudio | https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=700\nWeddings | https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=700\nMaternity | https://images.unsplash.com/photo-1555252333-9f8e92e65df9?w=700\nOutdoor | https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=700",
-packages:"Basic Shoot | 300 | 30 minutes, 1 outfit, 10 edited photos, Online delivery\nPremium Shoot | 600 | 1 hour, 2 outfits, 25 edited photos, Priority delivery\nBirthday Shoot | 800 | 1 hour 30 minutes, 3 outfits, 35 edited photos, Birthday props\nGraduation Shoot | 500 | 45 minutes, 2 outfits, 20 edited photos, Gown portraits",
+galleryImages:"Weddings | https://images.unsplash.com/photo-1519741497674-611481863552?w=700\nStudio | https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=700\nBirthday | https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=700\nGraduation | https://images.unsplash.com/photo-1571260899304-425eee4c7efc?w=700",
+packages:"Basic Shoot | 300 | 30 minutes, 1 outfit, 10 edited photos\nPremium Shoot | 600 | 1 hour, 2 outfits, 25 edited photos\nBirthday Shoot | 800 | 1 hour 30 minutes, 3 outfits, 35 edited photos\nGraduation Shoot | 500 | 45 minutes, 2 outfits, 20 edited photos",
 addons:"Extra Outfit | 100\nMakeup | 150\nExtra Photos | 120",
 times:"09:00\n11:00\n13:00\n15:00\n17:00\n19:00",
 emailPublicKey:"",emailServiceId:"",emailTemplateId:""
 };
-var FIELDS=Object.keys(DEFAULTS);
-function $(id){return document.getElementById(id);}
-function money(n){return "GH₵"+Number(n||0);}
-function showTab(t){
-$("pageBookings").classList.toggle("hide",t!=="bookings");
-$("pageSettings").classList.toggle("hide",t!=="settings");
-$("tabBookings").classList.toggle("on",t==="bookings");
-$("tabSettings").classList.toggle("on",t==="settings");
-}
+var S=Object.assign({},defaults);
 async function login(){
-try{await firebase.auth().signInWithEmailAndPassword($("email").value.trim(),$("password").value);}
-catch(e){var m=$("loginMsg");m.style.display="block";m.textContent=e.message;}
+try{
+await auth.signInWithEmailAndPassword(
+$("loginEmail").value.trim(),$("loginPass").value);
+}catch(e){$("loginMsg").textContent=e.message;}
 }
-function logout(){firebase.auth().signOut();}
-firebase.auth().onAuthStateChanged(function(user){
+function logout(){auth.signOut();}
+auth.onAuthStateChanged(function(user){
 $("loginBox").classList.toggle("hide",!!user);
-$("adminBox").classList.toggle("hide",!user);
-if(user){loadBookings();loadSettings();}
+$("dash").classList.toggle("hide",!user);
+if(user){loadSettings();listenBookings();}
 });
-function loadBookings(){
-db.collection("bookings").onSnapshot(function(snap){
-bookings=[];
-snap.forEach(function(d){var b=d.data();b.id=d.id;bookings.push(b);});
-bookings.sort(function(a,b){return (b.createdAt||"").localeCompare(a.createdAt||"");});
-render();
-},function(e){$("list").innerHTML="<div class='empty'>"+e.message+"</div>";});
-}
-function isPending(b){return b.status==="Pending"||b.status==="Pending Deposit";}
-function render(){
-var today=new Date().toISOString().split("T")[0];
-var valid=bookings.filter(function(b){return b.status!=="Cancelled";});
-$("statBookings").textContent=valid.length;
-$("statMoney").textContent=money(valid.reduce(function(s,b){return s+Number(b.total||0);},0));
-$("statToday").textContent=valid.filter(function(b){return b.date===today;}).length;
-$("statPending").textContent=bookings.filter(isPending).length;
-var q=$("search").value.toLowerCase(),f=$("filter").value;
-var shown=bookings.filter(function(b){
-return (f==="All"||b.status===f)&&
-((b.name||"").toLowerCase().indexOf(q)>-1||(b.phone||"").indexOf(q)>-1||(b.code||"").toLowerCase().indexOf(q)>-1);
-});
-$("list").innerHTML=shown.length?shown.map(function(b){
-var wa="https://wa.me/233"+String(b.phone||"").substring(1)+"?text="+encodeURIComponent("Hello "+b.name+", this is ATM Studio about your booking "+b.code);
-return "<div class='booking'><span class='badge'>"+b.status+"</span><b>"+b.code+"</b> - "+(b.packageName||b.package||"")+"<br>"+
-b.name+" • "+b.phone+"<br>"+(b.email||"")+"<br>"+b.date+" at "+b.time+"<br>"+
-"Add-ons: "+((b.extras&&b.extras.length)?b.extras.join(", "):"None")+"<br>"+
-"Total: "+money(b.total)+" • Deposit: "+money(b.deposit||b.total/2)+"<br>"+
-"<button class='small done' onclick=\"setStatus('"+b.id+"','Done')\">Done</button>"+
-"<button class='small pending' onclick=\"setStatus('"+b.id+"','Pending')\">Pending</button>"+
-"<button class='small cancel' onclick=\"setStatus('"+b.id+"','Cancelled')\">Cancel</button>"+
-"<button class='small del' onclick=\"delBooking('"+b.id+"')\">Delete</button>"+
-"<a class='wa' target='_blank' href='"+wa+"'>WhatsApp</a></div>";
-}).join(""):"<div class='empty'>No bookings found.</div>";
-}
-async function setStatus(id,status){
-var b=bookings.filter(function(x){return x.id===id;})[0];
-await db.collection("bookings").doc(id).update({status:status});
-if(b&&b.date&&b.time){try{await db.collection("slots").doc(b.date+"_"+b.time).update({status:status==="Cancelled"?"Cancelled":"Booked"});}catch(e){}}
-}
-async function delBooking(id){
-if(!confirm("Delete booking "+id+"?"))return;
-var b=bookings.filter(function(x){return x.id===id;})[0];
-await db.collection("bookings").doc(id).delete();
-if(b&&b.date&&b.time){try{await db.collection("slots").doc(b.date+"_"+b.time).delete();}catch(e){}}
-}
 async function loadSettings(){
-var s={};
-try{var d=await db.collection("settings").doc("site").get();if(d.exists)s=d.data();}catch(e){}
-FIELDS.forEach(function(k){
-var v=(s[k]!==undefined&&s[k]!=="")?s[k]:DEFAULTS[k];
-$("s_"+k).value=v;
-});
-if(s.bizName)$("logo").textContent=s.bizName.toUpperCase();
+try{
+var d=await db.collection("settings").doc("site").get();
+if(d.exists){
+var x=d.data();
+keys.forEach(function(k){
+if(x[k]!==""&&x[k]!==undefined)S[k]=x[k];});
+}
+}catch(e){console.log(e);}
+keys.forEach(function(k){if($(k))$(k).value=S[k];});
 }
 async function saveSettings(){
-var m=$("settingsMsg");m.style.display="block";m.className="msg";m.textContent="Saving...";
-var s={};
-FIELDS.forEach(function(k){s[k]=$("s_"+k).value.trim();});
-s.depositPercent=Number(s.depositPercent)||50;
+var data={};
+keys.forEach(function(k){
+var v=$(k).value.trim();
+data[k]=k==="depositPercent"?Number(v):v;
+});
 try{
-await db.collection("settings").doc("site").set(s,{merge:true});
-m.textContent="✅ Settings saved. Refresh the website to see changes.";
-$("logo").textContent=s.bizName.toUpperCase();
-}catch(e){m.className="msg err";m.textContent="Error: "+e.message;}
+await db.collection("settings").doc("site").set(data,{merge:true});
+S=Object.assign({},S,data);
+$("msg").textContent="✅ Settings saved. Refresh website to see changes.";
+}catch(e){$("msg").textContent="Error: "+e.message;}
+}
+function sendMail(b,subject,arr){
+if(!b||!b.email||!S.emailPublicKey)return;
+try{
+emailjs.init({publicKey:S.emailPublicKey});
+emailjs.send(S.emailServiceId,S.emailTemplateId,{
+to_email:b.email,subject:subject,
+message:"<div style='font:16px/1.7 Arial'>"+arr.join("<br>")+"</div>"
+}).catch(function(e){console.log(e);});
+}catch(e){console.log(e);}
+}
+var allBookings=[];
+function listenBookings(){
+db.collection("bookings").onSnapshot(function(snap){
+allBookings=[];
+snap.forEach(function(d){allBookings.push(d.data());});
+allBookings.sort(function(a,b){
+return String(b.createdAt).localeCompare(String(a.createdAt));});
+renderBookings();
+},function(e){
+$("bookingList").textContent="Error: "+e.message;
+});
+}
+function renderBookings(){
+var q=($("search").value||"").toLowerCase();
+var f=$("filter").value;
+$("statTotal").textContent=allBookings.length;
+$("statPending").textContent=allBookings.filter(function(b){
+return b.status==="Pending";}).length;
+$("statConfirmed").textContent=allBookings.filter(function(b){
+return b.status==="Confirmed";}).length;
+var money=allBookings.filter(function(b){
+return b.status==="Confirmed";}).reduce(function(s,b){
+return s+(Number(b.total)||0);},0);
+$("statMoney").textContent=(S.currency||"GH₵")+money;
+var list=allBookings.filter(function(b){
+var text=(b.name+" "+b.code+" "+b.phone+" "+
+(b.packageName||b.package)).toLowerCase();
+return text.indexOf(q)>-1&&(f==="All"||b.status===f);
+});
+if(!list.length){
+$("bookingList").innerHTML="<p>No bookings found.</p>";return;
+}
+$("bookingList").innerHTML="";
+list.forEach(function(b){
+var div=document.createElement("div");
+div.className="card";
+div.innerHTML=
+"<b>"+b.code+"</b> <span class='badge'>"+b.status+"</span><br>"+
+"👤 "+b.name+"<br>📞 "+b.phone+
+(b.email?"<br>✉️ "+b.email:"")+
+"<br>📸 "+(b.packageName||b.package)+
+(b.extras&&b.extras.length?" + "+b.extras.join(", "):"")+
+"<br>📅 "+b.date+" at "+b.time+
+"<br>💰 Total "+(S.currency||"GH₵")+b.total+
+" | Deposit "+(S.currency||"GH₵")+b.deposit+"<br>";
+var wa=document.createElement("button");
+wa.className="small ghost";wa.textContent="WhatsApp client";
+wa.onclick=function(){
+var num="233"+String(b.phone).slice(1);
+window.open("https://wa.me/"+num+"?text="+
+encodeURIComponent("Hello "+b.name+", about your booking "+
+b.code+" on "+b.date+" at "+b.time),"_blank");
+};
+div.appendChild(wa);
+if(b.status!=="Confirmed"){
+var ok=document.createElement("button");
+ok.className="small green";ok.textContent="Confirm";
+ok.onclick=function(){setStatus(b,"Confirmed");};
+div.appendChild(ok);
+}
+if(b.status!=="Cancelled"){
+var no=document.createElement("button");
+no.className="small red";no.textContent="Cancel";
+no.onclick=function(){setStatus(b,"Cancelled");};
+div.appendChild(no);
+}
+var del=document.createElement("button");
+del.className="small red";del.textContent="Delete";
+del.onclick=function(){deleteBooking(b);};
+div.appendChild(del);
+$("bookingList").appendChild(div);
+});
+}
+async function setStatus(b,status){
+try{
+await db.collection("bookings").doc(b.code)
+.update({status:status});
+await db.collection("slots").doc(b.date+"_"+b.time)
+.update({status:status==="Cancelled"?"Cancelled":"Booked"})
+.catch(function(){});
+if(status==="Confirmed"){
+sendMail(b,"Booking Confirmed ✅ "+b.code+" | "+S.bizName,[
+"Hello "+b.name+",","","Your booking is confirmed ✅",
+"Code: "+b.code,
+"Package: "+(b.packageName||b.package),
+"Date: "+b.date+" at "+b.time,
+"Balance on shoot day: "+(S.currency||"GH₵")+
+((Number(b.total)||0)-(Number(b.deposit)||0)),
+"See you soon!"
+]);
+}
+if(status==="Cancelled"){
+sendMail(b,"Booking Cancelled "+b.code+" | "+S.bizName,[
+"Hello "+b.name+",","",
+"Your booking "+b.code+" has been cancelled.",
+"Package: "+(b.packageName||b.package),
+"Date: "+b.date+" at "+b.time,
+"Message us on WhatsApp if this was a mistake."
+]);
+}
+}catch(e){alert("Error: "+e.message);}
+}
+async function deleteBooking(b){
+if(!confirm("Delete booking "+b.code+"?"))return;
+try{
+await db.collection("bookings").doc(b.code).delete();
+await db.collection("slots").doc(b.date+"_"+b.time)
+.update({status:"Cancelled"}).catch(function(){});
+}catch(e){alert("Error: "+e.message);}
 }
 </script>
 </body></html>
